@@ -91,6 +91,13 @@ Nota: Todos los componentes se alimentan a 3.3V. El uso de 5V puede dañar el le
 
 ## Instalación y Despliegue
 
+### Clonar el repositorio
+
+```bash
+git clone https://github.com/whoamijason/fiexpress.git
+cd fiexpress
+```
+
 ### Prerrequisitos
 
 * .NET 8.0 SDK
