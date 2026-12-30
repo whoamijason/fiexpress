@@ -1,4 +1,4 @@
-﻿using fiexpress.Models;
+using fiexpress.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace fiexpress.Data
@@ -10,218 +10,216 @@ namespace fiexpress.Data
         { }
 
         // DbSets
-        public DbSet<Auditoria> Auditorias { get; set; }
-        public DbSet<Configuracion> Configuraciones { get; set; }
-        public DbSet<Departamento> Departamentos { get; set; }
-        public DbSet<Empleado> Empleados { get; set; }
-        public DbSet<Estadistica> Estadisticas { get; set; }
-        public DbSet<Fichaje> Fichajes { get; set; }
-        public DbSet<Historial> Historiales { get; set; }
-        public DbSet<Horario> Horarios { get; set; }
-        public DbSet<Incidencia> Incidencias { get; set; }
-        public DbSet<Justificacion> Justificaciones { get; set; }
-        public DbSet<Notificacion> Notificaciones { get; set; }
-        public DbSet<Permiso> Permisos { get; set; }
-        public DbSet<Rfid> Rfids { get; set; }
-        public DbSet<Rol> Roles { get; set; }
-        public DbSet<Supervisor> Supervisores { get; set; }
-        public DbSet<Turno> Turnos { get; set; }
-        public DbSet<Usuario> Usuarios { get; set; }
+        public DbSet<AuditLog> AuditLogs { get; set; }
+        public DbSet<Configuration> Configurations { get; set; }
+        public DbSet<Department> Departments { get; set; }
+        public DbSet<Employee> Employees { get; set; }
+        public DbSet<Statistic> Statistics { get; set; }
+        public DbSet<ClockEntry> ClockEntries { get; set; }
+        public DbSet<ChangeHistory> ChangeHistories { get; set; }
+        public DbSet<Schedule> Schedules { get; set; }
+        public DbSet<Incident> Incidents { get; set; }
+        public DbSet<Justification> Justifications { get; set; }
+        public DbSet<Notification> Notifications { get; set; }
+        public DbSet<LeaveRequest> LeaveRequests { get; set; }
+        public DbSet<RfidCard> RfidCards { get; set; }
+        public DbSet<Role> Roles { get; set; }
+        public DbSet<Supervisor> Supervisors { get; set; }
+        public DbSet<Shift> Shifts { get; set; }
+        public DbSet<User> Users { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
 
             // ========================================
-            // RELACIONES
+            // RELATIONSHIPS
             // ========================================
 
-            // Empleado -> Departamento y Rol
-            modelBuilder.Entity<Empleado>()
-                .HasOne(e => e.Departamento)
-                .WithMany(d => d.Empleados)
-                .HasForeignKey(e => e.idDepartamento)
+            // Employee -> Department and Role
+            modelBuilder.Entity<Employee>()
+                .HasOne(e => e.Department)
+                .WithMany(d => d.Employees)
+                .HasForeignKey(e => e.DepartmentId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            modelBuilder.Entity<Empleado>()
-                .HasOne(e => e.Rol)
-                .WithMany(r => r.Empleados)
-                .HasForeignKey(e => e.idRol)
+            modelBuilder.Entity<Employee>()
+                .HasOne(e => e.Role)
+                .WithMany(r => r.Employees)
+                .HasForeignKey(e => e.RoleId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // Horario -> Empleado y Turno
-            modelBuilder.Entity<Horario>()
-                .HasOne(h => h.Empleado)
-                .WithMany(e => e.Horarios)
-                .HasForeignKey(h => h.idHorario_De_Empleado)
+            // Schedule -> Employee and Shift
+            modelBuilder.Entity<Schedule>()
+                .HasOne(s => s.Employee)
+                .WithMany(e => e.Schedules)
+                .HasForeignKey(s => s.EmployeeId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            modelBuilder.Entity<Horario>()
-                .HasOne(h => h.Turno)
-                .WithMany(t => t.Horarios)
-                .HasForeignKey(h => h.idTurno)
+            modelBuilder.Entity<Schedule>()
+                .HasOne(s => s.Shift)
+                .WithMany(sh => sh.Schedules)
+                .HasForeignKey(s => s.ShiftId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // Fichaje -> Empleado
-            modelBuilder.Entity<Fichaje>()
-                .HasOne(f => f.Empleado)
-                .WithMany(e => e.Fichajes)
-                .HasForeignKey(f => f.idEmpleadoFichaje)
+            // ClockEntry -> Employee
+            modelBuilder.Entity<ClockEntry>()
+                .HasOne(c => c.Employee)
+                .WithMany(e => e.ClockEntries)
+                .HasForeignKey(c => c.EmployeeId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // Estadistica -> Empleado
-            modelBuilder.Entity<Estadistica>()
-                .HasOne(s => s.Empleado)
-                .WithMany(e => e.Estadisticas)
-                .HasForeignKey(s => s.idEmpleadoEstadistica)
+            // Statistic -> Employee
+            modelBuilder.Entity<Statistic>()
+                .HasOne(s => s.Employee)
+                .WithMany(e => e.Statistics)
+                .HasForeignKey(s => s.EmployeeId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // Permiso -> Empleado y Supervisor
-            modelBuilder.Entity<Permiso>()
-                .HasOne(p => p.Empleado)
-                .WithMany(e => e.Permisos)
-                .HasForeignKey(p => p.idPermisoEmpleado)
+            // LeaveRequest -> Employee and Supervisor
+            modelBuilder.Entity<LeaveRequest>()
+                .HasOne(l => l.Employee)
+                .WithMany(e => e.LeaveRequests)
+                .HasForeignKey(l => l.EmployeeId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            modelBuilder.Entity<Permiso>()
-                .HasOne(p => p.Supervisor)
-                .WithMany(s => s.Permisos)
-                .HasForeignKey(p => p.idPermisoSupervisor)
+            modelBuilder.Entity<LeaveRequest>()
+                .HasOne(l => l.Supervisor)
+                .WithMany(s => s.LeaveRequests)
+                .HasForeignKey(l => l.SupervisorId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // Rfid -> Empleado
-            modelBuilder.Entity<Rfid>()
-                .HasOne(r => r.Empleado)
-                .WithMany(e => e.Rfids)
-                .HasForeignKey(r => r.idEmpleadoAsignado)
+            // RfidCard -> Employee
+            modelBuilder.Entity<RfidCard>()
+                .HasOne(r => r.Employee)
+                .WithMany(e => e.RfidCards)
+                .HasForeignKey(r => r.AssignedEmployeeId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // ✅ Incidencia -> Empleado y Supervisor
-            modelBuilder.Entity<Incidencia>()
-                .HasOne(i => i.Empleado)
-                .WithMany(e => e.Incidencias)
-                .HasForeignKey(i => i.idIncidenciaEmpleado)
+            // Incident -> Employee and Supervisor
+            modelBuilder.Entity<Incident>()
+                .HasOne(i => i.Employee)
+                .WithMany(e => e.Incidents)
+                .HasForeignKey(i => i.EmployeeId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            modelBuilder.Entity<Incidencia>()
+            modelBuilder.Entity<Incident>()
                 .HasOne(i => i.Supervisor)
-                .WithMany(s => s.Incidencias)
-                .HasForeignKey(i => i.idIncidenciaSupervisor)
+                .WithMany(s => s.Incidents)
+                .HasForeignKey(i => i.SupervisorId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // ✅ Justificacion -> Incidencia y Supervisor
-  
-
-            modelBuilder.Entity<Justificacion>()
+            // Justification -> Supervisor and Employee
+            modelBuilder.Entity<Justification>()
                 .HasOne(j => j.Supervisor)
-                .WithMany(s => s.Justificaciones)
-                .HasForeignKey(j => j.idJustificacionSupervisor)
+                .WithMany(s => s.Justifications)
+                .HasForeignKey(j => j.SupervisorId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            modelBuilder.Entity<Justificacion>()
-                .HasOne(j => j.Empleado)
-                .WithMany(s => s.Justificaciones)
-                .HasForeignKey(j => j.idJustificacionEmpleado)
+            modelBuilder.Entity<Justification>()
+                .HasOne(j => j.Employee)
+                .WithMany(e => e.Justifications)
+                .HasForeignKey(j => j.EmployeeId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // Notificacion -> Empleado
-            modelBuilder.Entity<Notificacion>()
-                .HasOne(n => n.Empleado)
-                .WithMany(e => e.Notificaciones)
-                .HasForeignKey(n => n.idNotificacionEmpleado)
+            // Notification -> Employee
+            modelBuilder.Entity<Notification>()
+                .HasOne(n => n.Employee)
+                .WithMany(e => e.Notifications)
+                .HasForeignKey(n => n.EmployeeId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // ✅ Supervisor -> Empleado (1:1) y Departamento
+            // Supervisor -> Employee (1:1) and Department
             modelBuilder.Entity<Supervisor>()
-                .HasOne(s => s.Empleado)
+                .HasOne(s => s.Employee)
                 .WithOne(e => e.Supervisor)
-                .HasForeignKey<Supervisor>(s => s.idEmpleado_supervisor)
+                .HasForeignKey<Supervisor>(s => s.EmployeeId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<Supervisor>()
-                .HasOne(s => s.Departamento)
-                .WithMany(d => d.Supervisores)
-                .HasForeignKey(s => s.idDepartamento_supervisando)
+                .HasOne(s => s.Department)
+                .WithMany(d => d.Supervisors)
+                .HasForeignKey(s => s.DepartmentId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // ✅ Usuario -> Empleado (1:1)
-            modelBuilder.Entity<Usuario>()
-                .HasOne(u => u.Empleado)
-                .WithOne(e => e.Usuario)
-                .HasForeignKey<Usuario>(u => u.idUsuarioEmpleado)
+            // User -> Employee (1:1)
+            modelBuilder.Entity<User>()
+                .HasOne(u => u.Employee)
+                .WithOne(e => e.User)
+                .HasForeignKey<User>(u => u.EmployeeId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // Auditoria -> Usuario
-            modelBuilder.Entity<Auditoria>()
-                .HasOne(a => a.Usuario)
-                .WithMany(u => u.Auditorias)
-                .HasForeignKey(a => a.idAuditoriaUsuario)
+            // AuditLog -> User
+            modelBuilder.Entity<AuditLog>()
+                .HasOne(a => a.User)
+                .WithMany(u => u.AuditLogs)
+                .HasForeignKey(a => a.UserId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // Historial -> Usuario
-            modelBuilder.Entity<Historial>()
-                .HasOne(h => h.Usuario)
-                .WithMany(u => u.Historiales)
-                .HasForeignKey(h => h.idHistorialUsuario)
+            // ChangeHistory -> User
+            modelBuilder.Entity<ChangeHistory>()
+                .HasOne(h => h.User)
+                .WithMany(u => u.ChangeHistories)
+                .HasForeignKey(h => h.UserId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             // ========================================
-            // ÍNDICES PARA PERFORMANCE
+            // PERFORMANCE INDEXES
             // ========================================
 
-            // Índices únicos
-            modelBuilder.Entity<Empleado>()
-                .HasIndex(e => e.codigo_empleado)
+            // Unique indexes
+            modelBuilder.Entity<Employee>()
+                .HasIndex(e => e.EmployeeCode)
                 .IsUnique();
 
-            modelBuilder.Entity<Empleado>()
-                .HasIndex(e => e.email)
+            modelBuilder.Entity<Employee>()
+                .HasIndex(e => e.Email)
                 .IsUnique();
 
-            modelBuilder.Entity<Rfid>()
-                .HasIndex(r => r.codigo_rfid)
+            modelBuilder.Entity<RfidCard>()
+                .HasIndex(r => r.RfidCode)
                 .IsUnique();
 
-            modelBuilder.Entity<Usuario>()
-                .HasIndex(u => u.username)
+            modelBuilder.Entity<User>()
+                .HasIndex(u => u.Username)
                 .IsUnique();
 
-            // Índices compuestos para búsquedas frecuentes
-            modelBuilder.Entity<Fichaje>()
-                .HasIndex(f => new { f.idEmpleadoFichaje, f.fecha });
+            // Composite indexes for frequent queries
+            modelBuilder.Entity<ClockEntry>()
+                .HasIndex(c => new { c.EmployeeId, c.Date });
 
-            modelBuilder.Entity<Estadistica>()
-                .HasIndex(e => new { e.idEmpleadoEstadistica, e.fecha });
+            modelBuilder.Entity<Statistic>()
+                .HasIndex(s => new { s.EmployeeId, s.Date });
 
-            modelBuilder.Entity<Horario>()
-                .HasIndex(h => new { h.idHorario_De_Empleado, h.activo });
+            modelBuilder.Entity<Schedule>()
+                .HasIndex(s => new { s.EmployeeId, s.Active });
 
             // ========================================
-            // VALORES POR DEFECTO
+            // DEFAULT VALUES
             // ========================================
 
-            modelBuilder.Entity<Empleado>()
-                .Property(e => e.activo)
+            modelBuilder.Entity<Employee>()
+                .Property(e => e.Active)
                 .HasDefaultValue(true);
 
-            modelBuilder.Entity<Notificacion>()
-                .Property(n => n.leido)
+            modelBuilder.Entity<Notification>()
+                .Property(n => n.IsRead)
                 .HasDefaultValue(false);
 
-            modelBuilder.Entity<Notificacion>()
-                .Property(n => n.fecha_envio)
+            modelBuilder.Entity<Notification>()
+                .Property(n => n.SentAt)
                 .HasDefaultValueSql("GETDATE()");
 
-            modelBuilder.Entity<Departamento>()
-                .Property(d => d.fecha_creacion)
+            modelBuilder.Entity<Department>()
+                .Property(d => d.CreatedAt)
                 .HasDefaultValueSql("GETDATE()");
 
-            modelBuilder.Entity<Auditoria>()
-                .Property(a => a.fecha_accion)
+            modelBuilder.Entity<AuditLog>()
+                .Property(a => a.ActionDate)
                 .HasDefaultValueSql("GETDATE()");
 
-            modelBuilder.Entity<Historial>()
-                .Property(h => h.fecha_cambio)
+            modelBuilder.Entity<ChangeHistory>()
+                .Property(h => h.ChangeDate)
                 .HasDefaultValueSql("GETDATE()");
         }
     }

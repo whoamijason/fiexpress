@@ -1,0 +1,357 @@
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10">
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h2 class="mb-3">
+                        <i class="bi bi-person-circle text-primary"></i>
+                        My Profile
+                    </h2>
+                    <p class="text-muted">Personal information and contact details</p>
+                </div>
+            </div>
+
+            <!-- Profile Card -->
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="row">
+                        <!-- Left Column - Photo and Basic Info -->
+                        <div class="col-md-4 text-center border-end">
+                            <div class="mb-4">
+                                <img id="profile-photo-large" src=""
+                                     class="rounded-circle img-thumbnail mb-3"
+                                     width="150" height="150"
+                                     style="object-fit: cover;"
+                                     onerror="this.src='https://ui-avatars.com/api/?name=User&background=007bff&color=fff&size=150'">
+                                <h4 id="profile-name" class="mb-1">Loading...</h4>
+                                <p class="text-muted mb-2" id="profile-employee-code">-</p>
+                                <span class="badge bg-success" id="profile-employee-status">Active</span>
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                <button class="btn btn-outline-primary btn-sm" onclick="EmployeeProfileModule.changePhoto()">
+                                    <i class="bi bi-camera me-2"></i>Change Photo
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Right Column - Detailed Information -->
+                        <div class="col-md-8">
+                            <div class="row">
+                                <div class="col-12">
+                                    <h5 class="mb-4">
+                                        <i class="bi bi-info-circle text-primary me-2"></i>
+                                        Personal Information
+                                    </h5>
+                                </div>
+                            </div>
+
+                            <!-- Basic Information -->
+                            <div class="row mb-4">
+                                <div class="col-sm-6 mb-3">
+                                    <label class="form-label text-muted small mb-1">Full Name</label>
+                                    <div class="fw-semibold" id="info-name">-</div>
+                                </div>
+                                <div class="col-sm-6 mb-3">
+                                    <label class="form-label text-muted small mb-1">Employee Code</label>
+                                    <div class="fw-semibold" id="info-code">-</div>
+                                </div>
+                                <div class="col-sm-6 mb-3">
+                                    <label class="form-label text-muted small mb-1">Email</label>
+                                    <div class="fw-semibold" id="info-email">-</div>
+                                </div>
+                                <div class="col-sm-6 mb-3">
+                                    <label class="form-label text-muted small mb-1">Phone</label>
+                                    <div class="fw-semibold" id="info-phone">-</div>
+                                </div>
+                            </div>
+
+                            <!-- Employment Information -->
+                            <div class="row mb-4">
+                                <div class="col-12">
+                                    <h6 class="border-bottom pb-2 mb-3">
+                                        <i class="bi bi-briefcase text-primary me-2"></i>
+                                        Employment Information
+                                    </h6>
+                                </div>
+                                <div class="col-sm-6 mb-3">
+                                    <label class="form-label text-muted small mb-1">Department</label>
+                                    <div class="fw-semibold" id="info-department">-</div>
+                                </div>
+                                <div class="col-sm-6 mb-3">
+                                    <label class="form-label text-muted small mb-1">Role</label>
+                                    <div class="fw-semibold" id="info-role">-</div>
+                                </div>
+                                <div class="col-sm-6 mb-3">
+                                    <label class="form-label text-muted small mb-1">Hire Date</label>
+                                    <div class="fw-semibold" id="info-hire-date">-</div>
+                                </div>
+                                <div class="col-sm-6 mb-3">
+                                    <label class="form-label text-muted small mb-1">Status</label>
+                                    <div>
+                                        <span class="badge bg-success" id="info-status">Active</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Additional Information -->
+                            <div class="row">
+                                <div class="col-12">
+                                    <h6 class="border-bottom pb-2 mb-3">
+                                        <i class="bi bi-calendar-event text-primary me-2"></i>
+                                        Additional Information
+                                    </h6>
+                                </div>
+                                <div class="col-sm-6 mb-3">
+                                    <label class="form-label text-muted small mb-1">Date of Birth</label>
+                                    <div class="fw-semibold" id="info-birth-date">-</div>
+                                </div>
+                                <div class="col-sm-6 mb-3">
+                                    <label class="form-label text-muted small mb-1">Last Login</label>
+                                    <div class="fw-semibold" id="info-last-login">-</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Stats Cards -->
+            <div class="row mt-4">
+                <div class="col-md-3 mb-3">
+                    <div class="card bg-primary text-white">
+                        <div class="card-body text-center py-3">
+                            <i class="bi bi-clock-history fs-4 mb-2"></i>
+                            <h6 class="mb-1">Today's Clock Entries</h6>
+                            <h4 class="mb-0" id="stats-clock-entries-today">0</h4>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card bg-success text-white">
+                        <div class="card-body text-center py-3">
+                            <i class="bi bi-calendar-check fs-4 mb-2"></i>
+                            <h6 class="mb-1">Monthly Attendance</h6>
+                            <h4 class="mb-0" id="stats-monthly-attendance">0%</h4>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card bg-warning text-white">
+                        <div class="card-body text-center py-3">
+                            <i class="bi bi-bell fs-4 mb-2"></i>
+                            <h6 class="mb-1">Notifications</h6>
+                            <h4 class="mb-0" id="stats-notifications">0</h4>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card bg-info text-white">
+                        <div class="card-body text-center py-3">
+                            <i class="bi bi-file-text fs-4 mb-2"></i>
+                            <h6 class="mb-1">Active Leave Requests</h6>
+                            <h4 class="mb-0" id="stats-leave-requests">0</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>window.EmployeeProfileModule = (function () {
+        'use strict';
+
+        const state = {
+            employeeId: null,
+            user: null
+        };
+
+        async function init() {
+            await loadUserInformation();
+            await loadProfileData();
+            await loadQuickStatistics();
+        }
+
+        async function loadUserInformation() {
+            try {
+                state.user = window.app.user;
+                state.employeeId = state.user.employeeId || state.user.id;
+                console.log('👤 Loading profile for employee:', state.employeeId);
+            } catch (error) {
+                console.error('Error loading user information:', error);
+            }
+        }
+
+        async function loadProfileData() {
+            try {
+                if (!state.user) {
+                    console.error('❌ No user information available');
+                    return;
+                }
+
+                console.log('📋 User data:', state.user);
+
+                // ✅ Profile photo
+                const profilePhoto = document.getElementById('profile-photo-large');
+                if (profilePhoto && state.user.photoUrl) {
+                    profilePhoto.src = state.user.photoUrl;
+                }
+
+                // ✅ Basic information
+                updateElement('profile-name', state.user.name);
+                updateElement('info-name', state.user.name);
+                updateElement('profile-employee-code', state.user.employeeCode || 'N/A');
+                updateElement('info-code', state.user.employeeCode || 'N/A');
+                updateElement('info-email', state.user.email || 'Not specified');
+                updateElement('info-phone', state.user.phone || 'Not specified');
+
+                // ✅ Employment information
+                updateElement('info-department', state.user.department || 'Not assigned');
+                updateElement('info-role', state.user.role || 'Employee');
+
+                // ✅ Dates
+                if (state.user.hireDate) {
+                    const hireDate = formatDate(state.user.hireDate);
+                    updateElement('info-hire-date', hireDate);
+                }
+
+                if (state.user.birthDate) {
+                    const birthDate = formatDate(state.user.birthDate);
+                    updateElement('info-birth-date', birthDate);
+                }
+
+                // ✅ Status
+                const status = state.user.active ? 'Active' : 'Inactive';
+                const badgeClass = state.user.active ? 'bg-success' : 'bg-danger';
+
+                updateElement('profile-employee-status', status);
+                updateElement('info-status', status);
+
+                const badgeElement = document.getElementById('info-status');
+                if (badgeElement) {
+                    badgeElement.className = `badge ${badgeClass}`;
+                }
+
+                // ✅ Last login
+                if (state.user.lastLogin) {
+                    const lastLogin = formatDateTime(state.user.lastLogin);
+                    updateElement('info-last-login', lastLogin);
+                } else {
+                    updateElement('info-last-login', 'Never');
+                }
+
+            } catch (error) {
+                console.error('❌ Error loading profile data:', error);
+            }
+        }
+
+        async function loadQuickStatistics() {
+            try {
+                if (!state.employeeId) return;
+
+                // Today's clock entries
+                await loadTodayClockEntries();
+
+                // Pending notifications
+                await loadPendingNotifications();
+
+                // Leave the other stats at 0 for now
+                updateElement('stats-monthly-attendance', '0%');
+                updateElement('stats-leave-requests', '0');
+
+            } catch (error) {
+                console.error('❌ Error loading quick statistics:', error);
+            }
+        }
+
+        async function loadTodayClockEntries() {
+            try {
+                const today = new Date().toISOString().split('T')[0];
+                const resp = await fetchAuth(`/api/attendance/employee/${state.employeeId}?date=${today}`);
+
+                if (resp.ok) {
+                    const clockEntries = await resp.json();
+                    const totalEntries = Array.isArray(clockEntries) ? clockEntries.length : 0;
+                    updateElement('stats-clock-entries-today', totalEntries);
+                }
+            } catch (error) {
+                console.error('Error loading today\'s clock entries:', error);
+                updateElement('stats-clock-entries-today', '0');
+            }
+        }
+
+        async function loadPendingNotifications() {
+            try {
+                const resp = await fetchAuth('/api/notifications/my-notifications?unreadOnly=true');
+                if (resp.ok) {
+                    const notifications = await resp.json();
+                    updateElement('stats-notifications', notifications.length);
+                }
+            } catch (error) {
+                console.error('Error loading notifications:', error);
+                updateElement('stats-notifications', '0');
+            }
+        }
+
+        // Helper functions
+        function updateElement(id, value) {
+            const element = document.getElementById(id);
+            if (element) {
+                element.textContent = value;
+            } else {
+                console.warn(`⚠️ Element #${id} not found`);
+            }
+        }
+
+        function formatDate(date) {
+            try {
+                if (typeof date === 'string') {
+                    // If string is in YYYY-MM-DD format
+                    if (date.includes('-')) {
+                        const [year, month, day] = date.split('-');
+                        return new Date(year, month - 1, day).toLocaleDateString('en-US');
+                    }
+                    // If ISO string
+                    return new Date(date).toLocaleDateString('en-US');
+                }
+                // If Date object or similar
+                return new Date(date).toLocaleDateString('en-US');
+            } catch (error) {
+                console.warn('Error formatting date:', date, error);
+                return 'Invalid date';
+            }
+        }
+
+        function formatDateTime(date) {
+            try {
+                const d = new Date(date);
+                return d.toLocaleString('en-US', {
+                    day: '2-digit',
+                    month: '2-digit',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+            } catch (error) {
+                console.warn('Error formatting date/time:', date, error);
+                return 'Invalid date';
+            }
+        }
+
+        function changePhoto() {
+            // Simple placeholder function to change photo
+            alert('📸 Change photo feature in development\n\nFor now, please contact administration to update your profile photo.');
+        }
+
+        // Initialize when the DOM is ready
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
+
+        return {
+            changePhoto
+        };
+    })();</script>

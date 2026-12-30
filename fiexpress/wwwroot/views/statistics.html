@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Statistics Dashboard - Attendance System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+
+    <style>
+        /* ===== DARK GLASSMORPHISM STYLES (SHARED DESIGN SYSTEM) ===== */
+        :root {
+            --glass-bg: rgba(16, 26, 43, 0.85);
+            --border-light: rgba(255, 255, 255, 0.1);
+            --text-muted: #bdc3c7;
+            --accent-color: #3498db;
+        }
+
+        body {
+            color: white;
+            background-color: #0f172a;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-entry {
+            animation: fadeInUp 0.5s ease-out forwards;
+        }
+
+        .delay-1 {
+            animation-delay: 0.1s;
+        }
+
+        .delay-2 {
+            animation-delay: 0.2s;
+        }
+
+        .delay-3 {
+            animation-delay: 0.3s;
+        }
+
+        /* Styled Loading Screen */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #0f172a;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+            .loading-overlay.hidden {
+                opacity: 0;
+                visibility: hidden;
+            }
+
+        .loading-logo {
+            font-size: 3rem;
+            color: var(--accent-color);
+            margin-bottom: 1rem;
+            animation: pulse 2s infinite;
+        }
+
+        .loading-progress {
+            width: 300px;
+            height: 4px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .loading-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-color), #2ecc71);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            50% {
+                transform: scale(1.1);
+                opacity: 0.7;
+            }
+        }
+
+        /* Panels and Cards */
+        .glass-panel, .card {
+            background: var(--glass-bg) !important;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--border-light) !important;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            border-radius: 12px;
+            color: white !important;
+        }
+
+        /* Stats Cards */
+        .stat-card {
+            background: var(--glass-bg) !important;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+            .stat-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+                border-color: rgba(255, 255, 255, 0.3) !important;
+            }
+
+        .border-primary-glass {
+            border-left: 4px solid #3498db !important;
+        }
+
+        .border-success-glass {
+            border-left: 4px solid #2ecc71 !important;
+        }
+
+        .border-warning-glass {
+            border-left: 4px solid #f1c40f !important;
+        }
+
+        .border-info-glass {
+            border-left: 4px solid #1abc9c !important;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Inputs and Selects */
+        .form-control, .input-group-text {
+            background-color: rgba(255, 255, 255, 0.05) !important;
+            border: 1px solid var(--border-light) !important;
+            color: white !important;
+            backdrop-filter: blur(5px);
+        }
+
+            .form-control:focus {
+                background-color: rgba(255, 255, 255, 0.1) !important;
+                border-color: var(--accent-color) !important;
+                box-shadow: 0 0 0 0.25rem rgba(52, 152, 219, 0.25) !important;
+            }
+
+        .form-select {
+            background-color: rgba(16, 26, 43, 0.95) !important;
+            border: 1px solid var(--border-light) !important;
+            color: white !important;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23ffffff' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e") !important;
+        }
+
+            .form-select option {
+                background-color: #1e293b !important;
+                color: white;
+                padding: 10px;
+            }
+
+        /* Employee Statistic Card */
+        .card-statistic {
+            transition: transform 0.3s ease;
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.01)) !important;
+        }
+
+            .card-statistic:hover {
+                transform: translateY(-3px);
+                border-color: rgba(255,255,255,0.3) !important;
+                box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            }
+
+        .progress {
+            background-color: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            height: 6px;
+        }
+
+        .avatar {
+            width: 55px;
+            height: 55px;
+            object-fit: cover;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 10px rgba(0,0,0,0.3);
+        }
+
+        /* View Toggle Buttons */
+        .btn-active-view {
+            background-color: var(--accent-color) !important;
+            border-color: var(--accent-color) !important;
+            color: white !important;
+            box-shadow: 0 0 10px rgba(52, 152, 219, 0.4);
+        }
+
+        .text-muted {
+            color: #94a3b8 !important;
+        }
+
+        .content-hidden {
+            opacity: 0;
+        }
+
+        .content-visible {
+            opacity: 1;
+            transition: opacity 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+    <div id="loading-overlay" class="loading-overlay">
+        <div class="loading-logo"><i class="bi bi-graph-up"></i></div>
+        <div class="text-white mb-3">Loading statistics...</div>
+        <div class="loading-progress">
+            <div id="loading-progress-bar" class="loading-progress-bar"></div>
+        </div>
+        <div id="loading-steps" class="small text-muted">Initializing system...</div>
+    </div>
+
+    <div class="container-fluid py-2 content-hidden" id="statistics-container">
+        <div class="row mb-4 animate-entry">
+            <div class="col-12 d-flex justify-content-between align-items-end">
+                <div>
+                    <h2 class="mb-1 text-white">
+                        <i class="bi bi-graph-up me-2" style="color: var(--accent-color);"></i>Statistics Dashboard
+                    </h2>
+                    <p class="mb-0 text-muted">Analysis of attendance, delays, and staff performance.</p>
+                </div>
+                <div>
+                    <button class="btn btn-success btn-sm me-2" onclick="StatisticsModule.exportExcel()">
+                        <i class="bi bi-file-earmark-excel me-1"></i> Export Excel
+                    </button>
+                    <button class="btn btn-outline-light btn-sm" onclick="StatisticsModule.reloadStatistics()">
+                        <i class="bi bi-arrow-clockwise me-1"></i> Refresh
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4 animate-entry delay-1">
+            <div class="col-md-3 mb-3">
+                <div class="card stat-card border-primary-glass h-100">
+                    <div class="card-body p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div><div class="stat-label mb-1">Employees</div><div class="stat-value" id="stat-total-employees">0</div></div>
+                            <i class="bi bi-people fs-1 text-primary opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card stat-card border-success-glass h-100">
+                    <div class="card-body p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div><div class="stat-label mb-1">Attendance</div><div class="stat-value text-success" id="stat-attendance">0%</div></div>
+                            <i class="bi bi-pie-chart fs-1 text-success opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card stat-card border-warning-glass h-100">
+                    <div class="card-body p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div><div class="stat-label mb-1">Delays</div><div class="stat-value text-warning" id="stat-delay">0h</div></div>
+                            <i class="bi bi-clock-history fs-1 text-warning opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card stat-card border-info-glass h-100">
+                    <div class="card-body p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div><div class="stat-label mb-1">Overtime</div><div class="stat-value text-info" id="stat-overtime">0h</div></div>
+                            <i class="bi bi-plus-circle fs-1 text-info opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4 animate-entry delay-2">
+            <div class="col-lg-8 mb-3 mb-lg-0">
+                <div class="card h-100">
+                    <div class="card-header"><i class="bi bi-funnel me-2"></i>Analysis Filters</div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label small text-muted">From</label>
+                                <input type="date" class="form-control" id="filter-start">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small text-muted">To</label>
+                                <input type="date" class="form-control" id="filter-end">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small text-muted">Department</label>
+                                <select class="form-select" id="filter-department"><option value="">All</option></select>
+                            </div>
+                            <div class="col-12 d-flex gap-2">
+                                <button class="btn btn-primary w-100" onclick="StatisticsModule.applyFilters()"><i class="bi bi-check2-circle me-1"></i> Apply</button>
+                                <button class="btn btn-outline-light" onclick="StatisticsModule.clearFilters()"><i class="bi bi-x-lg"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card h-100">
+                    <div class="card-header"><i class="bi bi-search me-2"></i>Quick Search</div>
+                    <div class="card-body d-flex flex-column justify-content-between">
+                        <div class="input-group mb-3">
+                            <span class="input-group-text border-end-0"><i class="bi bi-search text-muted"></i></span>
+                            <input type="text" class="form-control border-start-0 ps-0" id="quick-search" placeholder="Name, code...">
+                            <button class="btn btn-outline-secondary" type="button" onclick="StatisticsModule.clearSearch()"><i class="bi bi-x"></i></button>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-outline-secondary btn-sm" id="btn-active" onclick="StatisticsModule.showActiveOnly()"><i class="bi bi-person-check me-1"></i> Active</button>
+                            <button class="btn btn-outline-secondary btn-sm" id="btn-inactive" onclick="StatisticsModule.showInactiveOnly()"><i class="bi bi-person-x me-1"></i> Inactive</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3 animate-entry delay-3" id="statistics-list">
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        window.StatisticsModule = (function () {
+            'use strict';
+
+            const state = {
+                statistics: null,
+                employees: [],
+                departments: [],
+                originalStatistics: null,
+                showActiveOnly: true,
+                currentSearch: '',
+                loadingSteps: ["Initializing system...", "Fetching catalogs...", "Querying statistics...", "Rendering...", "Finished"]
+            };
+
+            const STORAGE_KEY = 'fiExpress_general_stats_data';
+
+            // --- UI HELPERS ---
+            function updateLoadingProgress(step, msg = null) {
+                const bar = document.getElementById('loading-progress-bar');
+                const txt = document.getElementById('loading-steps');
+                const total = state.loadingSteps.length;
+                const percentage = Math.min(((step + 1) / total) * 100, 100);
+                if (bar) bar.style.width = `${percentage}%`;
+                if (txt) {
+                    txt.textContent = msg || state.loadingSteps[step] || "Processing...";
+                    if (msg && msg.includes("Error")) txt.style.color = "#ef4444";
+                }
+            }
+
+            function showLoadingScreen() {
+                const ov = document.getElementById('loading-overlay');
+                const co = document.getElementById('statistics-container');
+                if (ov) { ov.classList.remove('hidden'); ov.style.opacity = "1"; ov.style.visibility = "visible"; }
+                if (co) co.classList.add('content-hidden');
+                updateLoadingProgress(0);
+            }
+
+            function hideLoadingScreen() {
+                const ov = document.getElementById('loading-overlay');
+                const co = document.getElementById('statistics-container');
+                updateLoadingProgress(4, "Ready!");
+                setTimeout(() => {
+                    if (ov) { ov.style.opacity = "0"; ov.classList.add('hidden'); setTimeout(() => { ov.style.visibility = "hidden"; }, 500); }
+                    if (co) { co.classList.remove('content-hidden'); co.classList.add('content-visible'); }
+                }, 500);
+            }
+
+            function showAlert(msg, type) {
+                const container = document.body;
+                const div = document.createElement('div');
+                div.className = `alert alert-${type} position-fixed top-0 start-50 translate-middle-x mt-3 z-3 shadow`;
+                div.style.minWidth = "300px";
+                div.innerHTML = `<i class="bi bi-info-circle me-2"></i>${msg}`;
+                container.appendChild(div);
+                setTimeout(() => div.remove(), 4000);
+            }
+
+            // --- SAFE API CALL ---
+            async function apiCall(url, options = {}) {
+                try {
+                    const res = await fetch(url, { credentials: 'include', headers: { 'Content-Type': 'application/json', ...options.headers }, ...options });
+                    if (!res.ok) {
+                        const errorText = await res.text();
+                        console.error("API Error:", url, res.status, errorText);
+                        let errMsg = `Server error (${res.status})`;
+                        try {
+                            const data = JSON.parse(errorText);
+                            if (data.message) errMsg = data.message;
+                        } catch (e) { }
+                        throw new Error(errMsg);
+                    }
+                    return await res.json();
+                } catch (e) { throw e; }
+            }
+
+            // --- CORE ---
+            async function init() {
+                showLoadingScreen();
+                try {
+                    configureDefaultDates();
+                    updateLoadingProgress(1, "Loading catalogs...");
+                    const [emps, depts] = await Promise.all([
+                        apiCall('/api/employees?includeInactive=true').catch(err => []),
+                        apiCall('/api/departments?includeInactive=true').catch(err => [])
+                    ]);
+                    state.employees = Array.isArray(emps) ? emps : [];
+                    state.departments = Array.isArray(depts) ? depts : [];
+                    renderFilters();
+                    configureQuickSearch();
+
+                    const cached = loadDataFromStorage();
+                    if (cached) {
+                        state.statistics = cached;
+                        state.originalStatistics = JSON.parse(JSON.stringify(cached));
+                        updateLoadingProgress(3, "Rendering from cache...");
+                        updateFullView();
+                    } else {
+                        await executeStatisticsLoad(false);
+                    }
+                } catch (e) {
+                    console.error("Init error:", e);
+                    showAlert("Error initializing statistics.", "danger");
+                } finally { hideLoadingScreen(); }
+            }
+
+            async function executeStatisticsLoad(forceProcessing = false) {
+                try {
+                    const start = document.getElementById('filter-start').value;
+                    const end = document.getElementById('filter-end').value;
+                    const dept = document.getElementById('filter-department').value;
+                    if (!start || !end) { showAlert('Invalid dates', 'warning'); return; }
+
+                    if (!forceProcessing) showLoadingScreen();
+                    updateLoadingProgress(2, forceProcessing ? "Recalculating..." : "Querying...");
+
+                    let url = `/api/statistics/general?start=${start}&end=${end}`;
+                    if (dept) url += `&departmentId=${dept}`;
+                    if (forceProcessing) url += `&forceProcessing=true`;
+
+                    const data = await apiCall(url);
+                    if (!data || !data.detailedStatistics) throw new Error("Invalid data format");
+
+                    state.statistics = data;
+                    state.originalStatistics = JSON.parse(JSON.stringify(data));
+                    updateLoadingProgress(3, "Rendering...");
+                    saveDataToStorage(data);
+                    updateFullView();
+                    if (forceProcessing) showAlert('Data updated', 'success');
+                } catch (e) {
+                    console.error("Load error:", e);
+                    showAlert(`Error: ${e.message}`, "danger");
+                } finally { hideLoadingScreen(); }
+            }
+
+            // --- RENDERING ---
+            function updateFullView() {
+                if (!state.statistics) return;
+                updateKpis();
+                renderGridCards();
+                updateViewButtons();
+            }
+
+            function updateKpis() {
+                const summary = state.statistics.generalSummary || {};
+                const totalEmps = state.statistics.detailedStatistics ? state.statistics.detailedStatistics.length : 0;
+                const safeSet = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+                safeSet('stat-total-employees', totalEmps);
+                safeSet('stat-attendance', `${(summary.averageAttendance || 0).toFixed(1)}%`);
+                safeSet('stat-delay', `${Math.floor((summary.totalDelay || 0) / 60)}h`);
+                safeSet('stat-overtime', `${Math.floor((summary.totalOvertime || 0) / 60)}h`);
+            }
+
+            function renderGridCards() {
+                const container = document.getElementById('statistics-list');
+                if (!container) return;
+                let list = [...(state.originalStatistics?.detailedStatistics || [])];
+
+                // In-memory filter
+                list = list.filter(stat => {
+                    if (!stat.employee) return false;
+                    const emp = state.employees.find(e => e.employeeId === stat.employee.employeeId);
+                    if (!emp) return true;
+                    return state.showActiveOnly ? emp.active : !emp.active;
+                });
+
+                if (state.currentSearch) {
+                    const txt = state.currentSearch.toLowerCase();
+                    list = list.filter(stat => (stat.employee?.name || '').toLowerCase().includes(txt) || (stat.employee?.employeeCode || '').toLowerCase().includes(txt));
+                }
+
+                if (list.length === 0) { container.innerHTML = `<div class="col-12 text-center py-5 text-muted">No results found.</div>`; return; }
+
+                const html = list.slice(0, 100).map(stat => {
+                    const name = stat.employee?.name || 'Unnamed';
+                    const dept = stat.employee?.department || 'No Dept';
+                    const initials = name.substring(0, 2).toUpperCase();
+                    const avatar = stat.employee?.photoUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(initials)}&background=random&color=fff`;
+                    const attendance = stat.attendancePercentage || 0;
+                    const attendanceBg = attendance >= 90 ? 'bg-success' : attendance >= 70 ? 'bg-warning' : 'bg-danger';
+                    const attendanceText = attendance >= 90 ? 'text-success' : attendance >= 70 ? 'text-warning' : 'text-danger';
+
+                    return `
+                        <div class="col-md-6 col-lg-4 animate-entry">
+                            <div class="card card-statistic h-100">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center mb-3">
+                                        <img src="${avatar}" class="avatar rounded-circle me-3" loading="lazy" onerror="this.src='https://ui-avatars.com/api/?name=NA'">
+                                        <div class="flex-grow-1 overflow-hidden">
+                                            <h6 class="mb-0 fw-bold text-white text-truncate">${name}</h6>
+                                            <small class="text-muted d-block">${dept}</small>
+                                        </div>
+                                        <div class="text-end">
+                                            <h5 class="mb-0 fw-bold ${attendanceText}">${attendance}%</h5>
+                                            <small class="text-muted" style="font-size: 0.7rem;">ATTENDANCE</small>
+                                        </div>
+                                    </div>
+                                    <div class="progress mb-3" style="background: rgba(255,255,255,0.05);">
+                                        <div class="progress-bar ${attendanceBg}" style="width: ${attendance}%"></div>
+                                    </div>
+                                    <div class="d-flex justify-content-between text-center pt-2 border-top border-secondary border-opacity-10">
+                                        <div><div class="fw-bold text-white">${stat.daysWorked || 0}/${stat.totalDays || 0}</div><small class="text-muted" style="font-size:0.7rem">DAYS</small></div>
+                                        <div><div class="fw-bold text-warning">${Math.floor((stat.totalMinutesLate || 0) / 60)}h ${(stat.totalMinutesLate || 0) % 60}m</div><small class="text-muted" style="font-size:0.7rem">DELAY</small></div>
+                                        <div><div class="fw-bold text-info">${Math.floor((stat.totalMinutesOvertime || 0) / 60)}h ${(stat.totalMinutesOvertime || 0) % 60}m</div><small class="text-muted" style="font-size:0.7rem">OVERTIME</small></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>`;
+                }).join('');
+                container.innerHTML = html;
+            }
+
+            // --- EXPORT EXCEL ---
+            function exportExcel() {
+                const data = state.originalStatistics?.detailedStatistics;
+                if (!data || data.length === 0) {
+                    showAlert("No data available to export", "warning");
+                    return;
+                }
+
+                try {
+                    // 1. Flatten data for Excel
+                    const rows = data.map(item => ({
+                        "ID": item.employee.employeeCode,
+                        "Name": item.employee.name,
+                        "Department": item.employee.department,
+                        "Days Attended": item.daysWorked,
+                        "Total Days": item.totalDays,
+                        "Attendance (%)": `${(item.attendancePercentage || 0).toFixed(1)}%`,
+                        "Hours Worked": (item.totalMinutesWorked / 60).toFixed(2),
+                        "Late Minutes": item.totalMinutesLate,
+                        "Overtime Minutes": item.totalMinutesOvertime
+                    }));
+
+                    // 2. Create Worksheet
+                    const worksheet = XLSX.utils.json_to_sheet(rows);
+
+                    // 3. Adjust column widths
+                    const wscols = [
+                        { wch: 10 }, { wch: 30 }, { wch: 25 }, { wch: 15 }, { wch: 15 }, { wch: 15 }, { wch: 20 }, { wch: 15 }, { wch: 15 }
+                    ];
+                    worksheet['!cols'] = wscols;
+
+                    // 4. Create Workbook and Append Sheet
+                    const workbook = XLSX.utils.book_new();
+                    XLSX.utils.book_append_sheet(workbook, worksheet, "Statistics");
+
+                    // 5. Generate Filename
+                    const start = document.getElementById('filter-start').value;
+                    const end = document.getElementById('filter-end').value;
+                    const filename = `Attendance_Report_${start}_to_${end}.xlsx`;
+
+                    // 6. Download
+                    XLSX.writeFile(workbook, filename);
+                    showAlert("Report downloaded successfully", "success");
+                } catch (e) {
+                    console.error("Error exporting excel:", e);
+                    showAlert("Error generating Excel file", "danger");
+                }
+            }
+
+            // --- UTILS & STORAGE ---
+            function configureDefaultDates() {
+                const today = new Date();
+                const start = new Date();
+                start.setDate(today.getDate() - 30);
+                const startEl = document.getElementById('filter-start');
+                const endEl = document.getElementById('filter-end');
+                if (startEl) startEl.value = start.toISOString().split('T')[0];
+                if (endEl) endEl.value = today.toISOString().split('T')[0];
+            }
+
+            function configureQuickSearch() {
+                const input = document.getElementById('quick-search');
+                if (!input) return;
+                let timeout = null;
+                input.addEventListener('input', (e) => {
+                    clearTimeout(timeout);
+                    timeout = setTimeout(() => { state.currentSearch = e.target.value.trim(); renderGridCards(); }, 300);
+                });
+            }
+
+            function saveDataToStorage(data) {
+                try {
+                    const cacheData = {
+                        data: data, timestamp: Date.now(),
+                        filters: {
+                            start: document.getElementById('filter-start')?.value,
+                            end: document.getElementById('filter-end')?.value,
+                            department: document.getElementById('filter-department')?.value
+                        }
+                    };
+                    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(cacheData));
+                } catch (e) { }
+            }
+
+            function loadDataFromStorage() {
+                try {
+                    const raw = sessionStorage.getItem(STORAGE_KEY);
+                    if (!raw) return null;
+                    const parsed = JSON.parse(raw);
+                    const curFilters = {
+                        start: document.getElementById('filter-start')?.value,
+                        end: document.getElementById('filter-end')?.value,
+                        department: document.getElementById('filter-department')?.value
+                    };
+                    if (Date.now() - parsed.timestamp < 120000 && JSON.stringify(parsed.filters) === JSON.stringify(curFilters)) {
+                        return parsed.data;
+                    }
+                    return null;
+                } catch (e) { return null; }
+            }
+
+            function renderFilters() {
+                const sel = document.getElementById('filter-department');
+                if (!sel) return;
+                sel.innerHTML = '<option value="">All departments</option>';
+                if (Array.isArray(state.departments)) {
+                    state.departments.forEach(d => { sel.innerHTML += `<option value="${d.departmentId}">${d.name}</option>`; });
+                }
+            }
+
+            function updateViewButtons() {
+                const btnActive = document.getElementById('btn-active');
+                const btnInactive = document.getElementById('btn-inactive');
+                if (!btnActive || !btnInactive) return;
+                if (state.showActiveOnly) { btnActive.className = 'btn btn-primary btn-sm btn-active-view'; btnInactive.className = 'btn btn-outline-secondary btn-sm'; }
+                else { btnActive.className = 'btn btn-outline-secondary btn-sm'; btnInactive.className = 'btn btn-primary btn-sm btn-active-view'; }
+            }
+
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+            else init();
+
+            return {
+                init,
+                reloadStatistics: () => executeStatisticsLoad(true),
+                applyFilters: () => executeStatisticsLoad(false),
+                exportExcel,
+                clearFilters: () => {
+                    configureDefaultDates();
+                    document.getElementById('filter-department').value = '';
+                    document.getElementById('quick-search').value = '';
+                    state.currentSearch = '';
+                    executeStatisticsLoad(false);
+                },
+                clearSearch: () => {
+                    document.getElementById('quick-search').value = '';
+                    state.currentSearch = '';
+                    renderGridCards();
+                },
+                showActiveOnly: () => { state.showActiveOnly = true; updateFullView(); },
+                showInactiveOnly: () => { state.showActiveOnly = false; updateFullView(); }
+            };
+        })();
+    </script>
+</body>
+</html>

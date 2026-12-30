@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Management - Attendance System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        /* ===== VISUAL STYLES (Consistent Dark Glassmorphism) ===== */
+        :root {
+            --glass-bg: rgba(16, 26, 43, 0.85);
+            --border-light: rgba(255, 255, 255, 0.1);
+            --text-muted: #bdc3c7;
+            --accent-color: #3498db;
+        }
+
+        body {
+            color: white;
+            background-color: #0f172a;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-entry {
+            animation: fadeInUp 0.5s ease-out forwards;
+        }
+
+        .delay-1 {
+            animation-delay: 0.1s;
+        }
+
+        .delay-2 {
+            animation-delay: 0.2s;
+        }
+
+        .delay-3 {
+            animation-delay: 0.3s;
+        }
+
+        /* Panels and Cards */
+        .glass-panel, .card {
+            background: var(--glass-bg) !important;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--border-light) !important;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            border-radius: 12px;
+            color: white !important;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card-header, .modal-header, .modal-footer {
+            background: rgba(255, 255, 255, 0.05) !important;
+            border-color: var(--border-light) !important;
+            color: white !important;
+        }
+
+        /* Stats Cards (Solid Dashboard Style) */
+        .stat-card {
+            background: var(--glass-bg) !important;
+            overflow: hidden;
+        }
+
+            .stat-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+                border-color: rgba(255, 255, 255, 0.3) !important;
+            }
+
+        /* Statistics Borders */
+        .border-primary-glass {
+            border-left: 4px solid #3498db !important;
+        }
+
+        .border-success-glass {
+            border-left: 4px solid #2ecc71 !important;
+        }
+
+        .border-warning-glass {
+            border-left: 4px solid #f1c40f !important;
+        }
+
+        .border-info-glass {
+            border-left: 4px solid #1abc9c !important;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Dark Inputs and Selects */
+        .form-control, .input-group-text {
+            background-color: rgba(255, 255, 255, 0.05) !important;
+            border: 1px solid var(--border-light) !important;
+            color: white !important;
+            backdrop-filter: blur(5px);
+        }
+
+            .form-control:focus {
+                background-color: rgba(255, 255, 255, 0.1) !important;
+                border-color: var(--accent-color) !important;
+                box-shadow: 0 0 0 0.25rem rgba(52, 152, 219, 0.25) !important;
+            }
+
+            .form-control::placeholder {
+                color: rgba(255,255,255,0.4);
+            }
+
+        /* Select Fix */
+        .form-select {
+            background-color: rgba(16, 26, 43, 0.95) !important;
+            border: 1px solid var(--border-light) !important;
+            color: white !important;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23ffffff' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e") !important;
+        }
+
+            .form-select option {
+                background-color: #1e293b !important;
+                color: white !important;
+                padding: 10px;
+            }
+
+        /* Glass Table */
+        .table-glass {
+            color: #ecf0f1;
+            margin-bottom: 0;
+            vertical-align: middle;
+        }
+
+            .table-glass thead th {
+                background: rgba(0, 0, 0, 0.3) !important;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+                color: var(--accent-color);
+                text-transform: uppercase;
+                font-size: 0.75rem;
+                letter-spacing: 1px;
+                padding: 1rem;
+                border-top: none;
+            }
+
+            .table-glass tbody td {
+                border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+                padding: 1rem;
+                background: transparent !important;
+                color: #ecf0f1;
+            }
+
+            .table-glass tbody tr:hover td {
+                background: rgba(255, 255, 255, 0.05) !important;
+            }
+
+        /* Avatar */
+        .avatar-table {
+            width: 45px;
+            height: 45px;
+            object-fit: cover;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 5px rgba(0,0,0,0.3);
+        }
+
+        /* Modal Avatar Preview */
+        .avatar-preview-img {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border: 3px solid var(--accent-color);
+            box-shadow: 0 0 15px rgba(52, 152, 219, 0.4);
+        }
+
+        /* Modals */
+        .modal-content {
+            background: rgba(16, 26, 43, 0.98) !important;
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-light);
+        }
+
+        .btn-close {
+            filter: invert(1) grayscale(100%);
+        }
+
+        .text-muted {
+            color: #94a3b8 !important;
+        }
+
+        /* Badges */
+        .badge-glass {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.1);
+            backdrop-filter: blur(4px);
+            font-weight: normal;
+        }
+
+        .status-badge {
+            font-size: 0.7rem;
+            padding: 0.3em 0.6em;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <!-- Employee Management View -->
+    <div class="container-fluid py-2" id="employees-container">
+
+        <!-- Header -->
+        <div class="row mb-4 animate-entry">
+            <div class="col-12">
+                <h2 class="mb-1 text-white">
+                    <i class="bi bi-people-fill me-2" style="color: var(--accent-color);"></i>Employee Management
+                </h2>
+                <p class="mb-0 text-muted">Manage staff records, contact details, and department assignments.</p>
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="row mb-4 animate-entry delay-1">
+            <div class="col-md-3 mb-3">
+                <div class="card stat-card border-primary-glass h-100">
+                    <div class="card-body p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="stat-label mb-1">Total</div>
+                                <div class="stat-value" id="stat-total">0</div>
+                            </div>
+                            <i class="bi bi-people fs-1 text-primary opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card stat-card border-success-glass h-100">
+                    <div class="card-body p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="stat-label mb-1">Active</div>
+                                <div class="stat-value text-success" id="stat-active">0</div>
+                            </div>
+                            <i class="bi bi-person-check fs-1 text-success opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card stat-card border-info-glass h-100">
+                    <div class="card-body p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="stat-label mb-1">With User</div>
+                                <div class="stat-value text-info" id="stat-with-user">0</div>
+                            </div>
+                            <i class="bi bi-person-badge fs-1 text-info opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card stat-card border-warning-glass h-100">
+                    <div class="card-body p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="stat-label mb-1">Supervisors</div>
+                                <div class="stat-value text-warning" id="stat-supervisors">0</div>
+                            </div>
+                            <i class="bi bi-star fs-1 text-warning opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toolbar -->
+        <div class="card mb-4 animate-entry delay-2">
+            <div class="card-body p-3">
+                <div class="row g-3 align-items-center">
+                    <div class="col-md-4">
+                        <div class="input-group">
+                            <span class="input-group-text border-end-0"><i class="bi bi-search text-muted"></i></span>
+                            <input type="text" class="form-control border-start-0 ps-0" id="input-search" placeholder="Search by name, email, or code...">
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <select class="form-select" id="select-department">
+                            <option value="">All depts.</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <select class="form-select" id="select-status">
+                            <option value="">All statuses</option>
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-check pt-2">
+                            <input class="form-check-input" type="checkbox" id="check-inactive">
+                            <label class="form-check-label text-muted small" for="check-inactive">
+                                Include inactive
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-md-2 text-end">
+                        <button class="btn btn-primary w-100 fw-bold shadow-sm" onclick="EmployeesModule.openNewModal()">
+                            <i class="bi bi-person-plus me-1"></i> New
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Table Header and Status -->
+        <div class="d-flex justify-content-between align-items-center mb-3 animate-entry delay-3">
+            <h6 class="mb-0 text-white">
+                <i class="bi bi-list-ul text-info me-2"></i>Staff Directory
+                <span class="badge bg-secondary bg-opacity-25 ms-2 rounded-pill fw-normal" id="filtered-count">0</span>
+                <span class="text-muted small ms-1">of <span id="employees-count">0</span> total</span>
+            </h6>
+            <span class="text-muted small" id="last-updated">
+                <i class="bi bi-arrow-clockwise me-1"></i>Updating...
+            </span>
+        </div>
+
+        <!-- Employees Table -->
+        <div class="card animate-entry delay-3">
+            <div class="card-body p-0">
+                <div class="table-responsive rounded-3">
+                    <table class="table table-glass table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Contact</th>
+                                <th>Department</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="employees-table">
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-5">
+                                    <div class="spinner-border spinner-border-sm text-primary me-2" role="status"></div>
+                                    Loading employees...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <!-- Loading Overlay for the table -->
+                <div id="table-spinner" class="d-none position-absolute top-0 start-0 w-100 h-100 d-flex justify-content-center align-items-center bg-dark bg-opacity-50 rounded-3" style="z-index: 5;">
+                    <div class="spinner-border text-primary" role="status"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create/Edit Employee Modal -->
+    <div class="modal fade" id="employeeModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title text-white" id="employeeModalTitle">
+                        <i class="bi bi-person-plus me-2 text-primary"></i>New Employee
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="employeeForm">
+                        <input type="hidden" id="employeeId">
+                        <input type="hidden" id="employeeActive" value="true">
+
+                        <!-- Avatar Preview -->
+                        <div class="text-center mb-4" id="avatar-preview" style="display: none;">
+                            <img src="" id="preview-avatar-img" class="avatar-preview-img rounded-circle mb-2">
+                            <p class="small text-muted mb-0">Preview</p>
+                        </div>
+
+                        <div class="row g-3">
+                            <!-- Personal Information -->
+                            <div class="col-12">
+                                <h6 class="text-info border-bottom border-secondary border-opacity-25 pb-2 mb-3 small text-uppercase fw-bold">Personal Information</h6>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label small">Code *</label>
+                                <input type="text" class="form-control" id="employeeCode" required maxlength="20" placeholder="EMP-001">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small">Full Name *</label>
+                                <input type="text" class="form-control" id="employeeName" required maxlength="100" placeholder="John Doe">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label small">Email *</label>
+                                <input type="email" class="form-control" id="employeeEmail" required maxlength="100" placeholder="john@company.com">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small">Phone</label>
+                                <input type="tel" class="form-control" id="employeePhone" maxlength="20" placeholder="+1234567890">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label small">Birth Date *</label>
+                                <input type="date" class="form-control" id="birthDate" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small">Photo URL (Optional)</label>
+                                <input type="url" class="form-control" id="photoUrl" placeholder="https://...">
+                            </div>
+
+                            <!-- Employment Information -->
+                            <div class="col-12 mt-4">
+                                <h6 class="text-warning border-bottom border-secondary border-opacity-25 pb-2 mb-3 small text-uppercase fw-bold">Employment Information</h6>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label small">Department *</label>
+                                <select class="form-select" id="selectDepartment" required>
+                                    <option value="">Loading...</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small">Role *</label>
+                                <select class="form-select" id="selectRole" required>
+                                    <option value="">Loading...</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small">Hire Date *</label>
+                                <input type="date" class="form-control" id="hireDate" required>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-light border-0" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary px-4" id="btnSaveEmployee" onclick="EmployeesModule.saveEmployee()">
+                        <span id="btnSaveText"><i class="bi bi-check-lg me-2"></i>Save</span>
+                        <span id="btnSaveSpinner" class="spinner-border spinner-border-sm d-none"></span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // EMPLOYEES MODULE (Optimized with Silent Refresh)
+        window.EmployeesModule = (function () {
+            'use strict';
+
+            const state = {
+                employees: [],
+                departments: [],
+                roles: [],
+                modalInstance: null,
+                filters: {
+                    search: '',
+                    department: '',
+                    status: '',
+                    includeInactive: false
+                }
+            };
+
+            async function apiCall(url, options = {}) {
+                try {
+                    const response = await fetch(url, {
+                        credentials: 'include',
+                        headers: { 'Content-Type': 'application/json', ...options.headers },
+                        ...options
+                    });
+
+                    // Silent 500 error handling
+                    if (response.status === 500) {
+                        try {
+                            const errorData = await response.json();
+                            if (errorData.message) throw new Error(errorData.message);
+                        } catch (e) {
+                            return { _success: true, _partial: true }; // Safe fallback if parsing fails
+                        }
+                        throw new Error('Internal server error (500)');
+                    }
+
+                    if (!response.ok) {
+                        throw new Error(`Error ${response.status}: ${response.statusText}`);
+                    }
+                    return await response.json();
+                } catch (error) {
+                    console.error('API Call Error:', error);
+                    // Only show alert if not a failed automatic refresh
+                    if (!options.silentError) {
+                        showAlert(`Connection error: ${error.message}`, 'danger');
+                    }
+                    throw error;
+                }
+            }
+
+            // Load employees with optional 'silent' flag
+            async function loadEmployees(silent = false) {
+                try {
+                    // Only show the spinner if this is NOT an automatic refresh (silent)
+                    if (!silent) showTableLoading();
+
+                    const params = new URLSearchParams();
+                    if (state.filters.includeInactive) params.append('includeInactive', 'true');
+
+                    // Pass silentError flag to avoid alert spam on auto-refresh failures
+                    const data = await apiCall(`/api/employees?${params.toString()}`, { silentError: silent });
+
+                    if (data) {
+                        state.employees = data;
+                        applyFiltersAndRender();
+                        updateStatistics();
+                        updateTimestamp();
+                    }
+                } catch (error) {
+                    if (!silent) {
+                        showTableError('Error loading employees: ' + error.message);
+                    }
+                } finally {
+                    if (!silent) hideTableLoading();
+                }
+            }
+
+            async function loadSelects() {
+                try {
+                    // Load Departments
+                    state.departments = await apiCall('/api/departments?includeInactive=false');
+                    const selectDept = document.getElementById('selectDepartment');
+                    const filterDept = document.getElementById('select-department');
+
+                    if (selectDept && filterDept) {
+                        selectDept.innerHTML = '<option value="">Select...</option>';
+                        filterDept.innerHTML = '<option value="">All depts.</option>';
+
+                        state.departments.forEach(d => {
+                            const opt = `<option value="${d.departmentId}">${d.name}</option>`;
+                            selectDept.innerHTML += opt;
+                            filterDept.innerHTML += opt;
+                        });
+                    }
+
+                    // Load Roles
+                    state.roles = await apiCall('/api/roles?includeInactive=false');
+                    const selectRole = document.getElementById('selectRole');
+                    if (selectRole) {
+                        selectRole.innerHTML = '<option value="">Select...</option>';
+                        state.roles.forEach(r => {
+                            selectRole.innerHTML += `<option value="${r.roleId}">${r.name}</option>`;
+                        });
+                    }
+                } catch (e) { console.error("Error loading dropdowns:", e); }
+            }
+
+            function applyFiltersAndRender() {
+                let filtered = [...state.employees];
+                const f = state.filters;
+
+                // 1. Safe Text Filter
+                if (f.search) {
+                    const q = f.search.toLowerCase();
+                    filtered = filtered.filter(e =>
+                        (e.name?.toLowerCase().includes(q)) ||
+                        (String(e.employeeCode || '').toLowerCase().includes(q)) ||
+                        (e.email?.toLowerCase().includes(q)) ||
+                        (String(e.department || '').toLowerCase().includes(q))
+                    );
+                }
+
+                // 2. Department Filter (by name, since the API returns a string)
+                if (f.department) {
+                    const deptObj = state.departments.find(d => d.departmentId == f.department);
+                    if (deptObj) {
+                        filtered = filtered.filter(e => e.department === deptObj.name);
+                    }
+                }
+
+                // 3. Status Filter
+                if (f.status) {
+                    filtered = filtered.filter(e => f.status === 'active' ? e.active : !e.active);
+                }
+
+                renderEmployees(filtered);
+            }
+
+            function renderEmployees(employees) {
+                const tbody = document.getElementById('employees-table');
+                if (!tbody) return; // Guard against view navigation
+
+                document.getElementById('employees-count').textContent = state.employees.length;
+                document.getElementById('filtered-count').textContent = employees.length;
+
+                if (employees.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-5">No employees found matching the current filters</td></tr>`;
+                    return;
+                }
+
+                // Direct rendering without flicker
+                tbody.innerHTML = employees.map(e => `
+                            <tr class="${!e.active ? 'opacity-50' : ''}">
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <img src="${e.photoUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(e.name)}&background=0D6EFD&color=fff`}"
+                                             class="avatar-table rounded-circle me-3"
+                                             width="45" height="45"
+                                             onerror="this.src='https://ui-avatars.com/api/?name=NA&background=random'">
+                                        <div>
+                                            <strong class="d-block text-white">${e.name}</strong>
+                                            <small class="text-muted">${e.employeeCode}</small>
+                                            <div class="mt-1">
+                                                ${e.isSupervisor ? '<span class="badge bg-warning text-dark status-badge me-1" style="font-size:0.7em">Supervisor</span>' : ''}
+                                                ${e.hasUser ? '<span class="badge bg-info text-dark status-badge" style="font-size:0.7em">User</span>' : ''}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="small text-muted">
+                                        <div><i class="bi bi-envelope me-2"></i>${e.email}</div>
+                                        <div><i class="bi bi-telephone me-2"></i>${e.phone || '-'}</div>
+                                    </div>
+                                </td>
+                                <td><span class="badge badge-glass text-light fw-normal">${e.department || 'N/A'}</span></td>
+                                <td><span class="badge badge-glass text-light fw-normal">${e.role || 'N/A'}</span></td>
+                                <td>
+                                    <span class="badge ${e.active ? 'bg-success' : 'bg-danger'} bg-opacity-75">
+                                        ${e.active ? 'Active' : 'Inactive'}
+                                    </span>
+                                    ${e.terminationDate ? `<div class="small text-danger mt-1">Terminated: ${new Date(e.terminationDate).toLocaleDateString('en-US')}</div>` : ''}
+                                </td>
+                                <td class="text-end">
+                                    <div class="btn-group btn-group-sm shadow-sm">
+                                        <button class="btn btn-outline-primary" onclick="EmployeesModule.editEmployee(${e.employeeId})" ${!e.active ? 'disabled' : ''} title="Edit"><i class="bi bi-pencil"></i></button>
+                                        ${e.active ?
+                        `<button class="btn btn-outline-danger" onclick="EmployeesModule.deactivateEmployee(${e.employeeId}, '${e.name}')" title="Deactivate"><i class="bi bi-person-dash"></i></button>` :
+                        `<button class="btn btn-outline-success" onclick="EmployeesModule.activateEmployee(${e.employeeId}, '${e.name}')" title="Activate"><i class="bi bi-person-check"></i></button>`}
+                                    </div>
+                                </td>
+                            </tr>
+                        `).join('');
+            }
+
+            // --- Modal and Action Functions ---
+            async function openNewModal() {
+                if (state.departments.length === 0) await loadSelects();
+                document.getElementById('employeeForm').reset();
+                document.getElementById('employeeId').value = '';
+                document.getElementById('employeeModalTitle').innerHTML = '<i class="bi bi-person-plus me-2"></i>New Employee';
+                document.getElementById('avatar-preview').style.display = 'none';
+                document.getElementById('hireDate').value = new Date().toISOString().split('T')[0];
+                document.getElementById('employeeCode').disabled = false;
+                document.getElementById('employeeName').addEventListener('input', updateAvatarPreview);
+
+                if (!state.modalInstance) state.modalInstance = new bootstrap.Modal(document.getElementById('employeeModal'));
+                state.modalInstance.show();
+            }
+
+            function updateAvatarPreview() {
+                const val = this.value.trim();
+                const div = document.getElementById('avatar-preview');
+                if (val) {
+                    document.getElementById('preview-avatar-img').src = `https://ui-avatars.com/api/?name=${encodeURIComponent(val)}&size=200&background=0D6EFD&color=fff`;
+                    div.style.display = 'block';
+                } else { div.style.display = 'none'; }
+            }
+
+            async function editEmployee(id) {
+                try {
+                    // Normal load since this is a direct user action
+                    const emp = await apiCall(`/api/employees/${id}`);
+                    document.getElementById('employeeId').value = emp.employeeId;
+                    document.getElementById('employeeCode').value = emp.employeeCode;
+                    document.getElementById('employeeName').value = emp.name;
+                    document.getElementById('employeeEmail').value = emp.email;
+                    document.getElementById('employeePhone').value = emp.phone;
+                    document.getElementById('birthDate').value = emp.birthDate ? emp.birthDate.split('T')[0] : '';
+                    document.getElementById('hireDate').value = emp.hireDate ? emp.hireDate.split('T')[0] : '';
+                    document.getElementById('selectDepartment').value = emp.department?.departmentId;
+                    document.getElementById('selectRole').value = emp.role?.roleId;
+                    document.getElementById('photoUrl').value = emp.photoUrl || '';
+
+                    if (emp.name) {
+                        document.getElementById('preview-avatar-img').src = emp.photoUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(emp.name)}&background=0D6EFD&color=fff`;
+                        document.getElementById('avatar-preview').style.display = 'block';
+                    }
+
+                    document.getElementById('employeeModalTitle').innerHTML = '<i class="bi bi-pencil me-2 text-warning"></i>Edit Employee';
+                    document.getElementById('employeeCode').disabled = true;
+
+                    if (!state.modalInstance) state.modalInstance = new bootstrap.Modal(document.getElementById('employeeModal'));
+                    state.modalInstance.show();
+                } catch (e) { showAlert('Error loading employee', 'danger'); }
+            }
+
+            async function saveEmployee() {
+                const form = document.getElementById('employeeForm');
+                if (!form.checkValidity()) { form.reportValidity(); return; }
+
+                const id = document.getElementById('employeeId').value;
+                const data = {
+                    employeeCode: document.getElementById('employeeCode').value.trim(),
+                    name: document.getElementById('employeeName').value.trim(),
+                    email: document.getElementById('employeeEmail').value.trim().toLowerCase(),
+                    phone: document.getElementById('employeePhone').value.trim(),
+                    birthDate: document.getElementById('birthDate').value,
+                    hireDate: document.getElementById('hireDate').value,
+                    photoUrl: document.getElementById('photoUrl').value.trim() || null,
+                    departmentId: parseInt(document.getElementById('selectDepartment').value),
+                    roleId: parseInt(document.getElementById('selectRole').value)
+                };
+
+                toggleSaveButton(true);
+                try {
+                    if (id) {
+                        await apiCall(`/api/employees/${id}`, {
+                            method: 'PUT', body: JSON.stringify({
+                                name: data.name, email: data.email, phone: data.phone,
+                                departmentId: data.departmentId, roleId: data.roleId
+                            })
+                        });
+                    } else {
+                        await apiCall('/api/employees', { method: 'POST', body: JSON.stringify(data) });
+                    }
+                    showAlert(id ? 'Updated successfully' : 'Created successfully', 'success');
+                    state.modalInstance.hide();
+                    await loadEmployees(); // Normal reload
+                } catch (e) {
+                    showAlert('Error saving employee', 'danger');
+                } finally { toggleSaveButton(false); }
+            }
+
+            async function deactivateEmployee(id, name) {
+                // Detailed confirmation message
+                const confirmed = confirm(
+                    `Are you sure you want to deactivate ${name}?\n\n` +
+                    `THIS ACTION WILL ALSO DEACTIVATE:\n` +
+                    `- System access (User account)\n` +
+                    `- All assigned RFID cards\n` +
+                    `- Active schedules\n\n` +
+                    `Do you want to continue?`
+                );
+
+                if (!confirmed) return;
+
+                try {
+                    await apiCall(`/api/employees/${id}/deactivate`, { method: 'PUT' });
+
+                    // Success message
+                    showAlert('Employee and all associated access have been deactivated', 'success');
+
+                    // Silent reload to update the view
+                    await loadEmployees(true);
+                } catch (e) {
+                    showAlert('Error deactivating: ' + e.message, 'danger');
+                }
+            }
+
+            async function activateEmployee(id, name) {
+                if (!confirm(`Activate ${name}?`)) return;
+                try {
+                    await apiCall(`/api/employees/${id}/activate`, { method: 'PUT' });
+                    showAlert('Activated', 'success');
+                    await loadEmployees(true); // Silent reload
+                } catch (e) { showAlert('Error activating employee', 'danger'); }
+            }
+
+            // --- Utilities ---
+            function updateStatistics() {
+                const total = state.employees.length;
+                const active = state.employees.filter(e => e.active).length;
+                const withUser = state.employees.filter(e => e.hasUser).length;
+                const supervisors = state.employees.filter(e => e.isSupervisor).length;
+
+                document.getElementById('stat-total').textContent = total;
+                document.getElementById('stat-active').textContent = active;
+                document.getElementById('stat-with-user').textContent = withUser;
+                document.getElementById('stat-supervisors').textContent = supervisors;
+            }
+
+            function clearFilters() {
+                state.filters = { search: '', department: '', status: '', includeInactive: false };
+                document.getElementById('input-search').value = '';
+                document.getElementById('select-department').value = '';
+                document.getElementById('select-status').value = '';
+                document.getElementById('check-inactive').checked = false;
+                applyFiltersAndRender();
+            }
+
+            function toggleSaveButton(loading) {
+                const btn = document.getElementById('btnSaveEmployee');
+                const txt = document.getElementById('btnSaveText');
+                const sp = document.getElementById('btnSaveSpinner');
+                btn.disabled = loading;
+                if (loading) { txt.classList.add('d-none'); sp.classList.remove('d-none'); }
+                else { txt.classList.remove('d-none'); sp.classList.add('d-none'); }
+            }
+
+            function showTableLoading() { document.getElementById('table-spinner').classList.remove('d-none'); }
+            function hideTableLoading() { document.getElementById('table-spinner').classList.add('d-none'); }
+
+            function showTableError(msg) {
+                document.getElementById('employees-table').innerHTML = `<tr><td colspan="6" class="text-center text-danger py-5">${msg}</td></tr>`;
+                hideTableLoading();
+            }
+
+            function updateTimestamp() {
+                const el = document.getElementById('last-updated');
+                if (el) el.innerHTML = `<i class="bi bi-arrow-clockwise me-1"></i>Updated: ${new Date().toLocaleTimeString('en-US')}`;
+            }
+
+            function showAlert(msg, type) {
+                const div = document.createElement('div');
+                div.className = `alert alert-${type} position-fixed top-0 start-50 translate-middle-x mt-3 z-3`;
+                div.textContent = msg;
+                document.body.appendChild(div);
+                setTimeout(() => div.remove(), 3000);
+            }
+
+            // INIT
+            async function init() {
+                if (!document.getElementById('employees-container')) return;
+
+                await loadSelects();
+                await loadEmployees(); // Initial load WITH spinner
+
+                // Events
+                document.getElementById('input-search').addEventListener('input', (e) => {
+                    state.filters.search = e.target.value; applyFiltersAndRender();
+                });
+                document.getElementById('select-department').addEventListener('change', (e) => {
+                    state.filters.department = e.target.value; applyFiltersAndRender();
+                });
+                document.getElementById('select-status').addEventListener('change', (e) => {
+                    state.filters.status = e.target.value; applyFiltersAndRender();
+                });
+                document.getElementById('check-inactive').addEventListener('change', (e) => {
+                    state.filters.includeInactive = e.target.checked;
+                    loadEmployees(); // Reload with spinner when changing this key filter
+                });
+
+                // Auto-refresh: Silent and stops if the view changes
+                const intervalId = setInterval(() => {
+                    if (!document.getElementById('employees-container')) {
+                        clearInterval(intervalId);
+                        return;
+                    }
+                    if (!document.hidden) loadEmployees(true); // TRUE = Silent
+                }, 30000);
+            }
+
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+            else init();
+
+            return { init, openNewModal, editEmployee, saveEmployee, deactivateEmployee, activateEmployee, clearFilters, reloadEmployees: () => loadEmployees(false), loadEmployees };
+        })();
+    </script>
+
+</body>
+</html>

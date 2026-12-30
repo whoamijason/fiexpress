@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications Management - Attendance System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        /* ===== VISUAL STYLES (Consistent Dark Glassmorphism) ===== */
+        :root {
+            --glass-bg: rgba(16, 26, 43, 0.85);
+            --border-light: rgba(255, 255, 255, 0.1);
+            --text-muted: #bdc3c7;
+            --accent-color: #3498db;
+        }
+
+        body {
+            color: white;
+            background-color: #0f172a;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-entry {
+            animation: fadeInUp 0.5s ease-out forwards;
+        }
+
+        .delay-1 {
+            animation-delay: 0.1s;
+        }
+
+        .delay-2 {
+            animation-delay: 0.2s;
+        }
+
+        .delay-3 {
+            animation-delay: 0.3s;
+        }
+
+        /* Panels and Cards */
+        .glass-panel, .card {
+            background: var(--glass-bg) !important;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--border-light) !important;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            border-radius: 12px;
+            color: white !important;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card-header, .modal-header, .modal-footer {
+            background: rgba(255, 255, 255, 0.05) !important;
+            border-color: var(--border-light) !important;
+            color: white !important;
+        }
+
+        /* Stats Cards (Solid Dashboard Style) */
+        .stat-card {
+            background: var(--glass-bg) !important;
+            overflow: hidden;
+        }
+
+            .stat-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+                border-color: rgba(255, 255, 255, 0.3) !important;
+            }
+
+        /* Statistics Borders */
+        .border-primary-glass {
+            border-left: 4px solid #3498db !important;
+        }
+
+        .border-success-glass {
+            border-left: 4px solid #2ecc71 !important;
+        }
+
+        .border-warning-glass {
+            border-left: 4px solid #f1c40f !important;
+        }
+
+        .border-info-glass {
+            border-left: 4px solid #1abc9c !important;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Dark Inputs and Selects */
+        .form-control, .input-group-text {
+            background-color: rgba(255, 255, 255, 0.05) !important;
+            border: 1px solid var(--border-light) !important;
+            color: white !important;
+            backdrop-filter: blur(5px);
+        }
+
+            .form-control:focus {
+                background-color: rgba(255, 255, 255, 0.1) !important;
+                border-color: var(--accent-color) !important;
+                box-shadow: 0 0 0 0.25rem rgba(52, 152, 219, 0.25) !important;
+            }
+
+            .form-control::placeholder {
+                color: rgba(255,255,255,0.4);
+            }
+
+        /* Select Fix */
+        .form-select {
+            background-color: rgba(16, 26, 43, 0.95) !important;
+            border: 1px solid var(--border-light) !important;
+            color: white !important;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23ffffff' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e") !important;
+        }
+
+            .form-select option {
+                background-color: #1e293b !important;
+                color: white !important;
+                padding: 10px;
+            }
+
+        /* Notification Card */
+        .card-notification:hover {
+            transform: translateY(-3px);
+            border-color: rgba(255,255,255,0.3) !important;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+
+        /* Avatar */
+        .avatar {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 10px rgba(0,0,0,0.3);
+        }
+
+        /* Modals */
+        .modal-content {
+            background: rgba(16, 26, 43, 0.95) !important;
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-light);
+        }
+
+        .btn-close {
+            filter: invert(1) grayscale(100%);
+        }
+
+        .text-muted {
+            color: #94a3b8 !important;
+        }
+
+        /* Badges */
+        .badge-glass {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.1);
+            backdrop-filter: blur(4px);
+            font-weight: normal;
+        }
+
+        /* Inner Info Card */
+        .info-card-glass {
+            background: rgba(0, 0, 0, 0.2) !important;
+            border: 1px dashed var(--border-light);
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Notifications Management View -->
+    <div class="container-fluid py-2" id="notifications-container">
+
+        <!-- Header -->
+        <div class="row mb-4 animate-entry">
+            <div class="col-12">
+                <h2 class="mb-1 text-white">
+                    <i class="bi bi-bell-fill me-2" style="color: var(--accent-color);"></i>Notifications Management
+                </h2>
+                <p class="mb-0 text-muted">Manage and send notifications to system employees.</p>
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="row mb-4 animate-entry delay-1">
+            <div class="col-md-3 mb-3">
+                <div class="card stat-card border-primary-glass h-100">
+                    <div class="card-body p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="stat-label mb-1">Total</div>
+                                <div class="stat-value" id="stat-total">0</div>
+                            </div>
+                            <i class="bi bi-bell fs-1 text-primary opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card stat-card border-warning-glass h-100">
+                    <div class="card-body p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="stat-label mb-1">Unread</div>
+                                <div class="stat-value text-warning" id="stat-unread">0</div>
+                            </div>
+                            <i class="bi bi-envelope fs-1 text-warning opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card stat-card border-success-glass h-100">
+                    <div class="card-body p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="stat-label mb-1">Today</div>
+                                <div class="stat-value text-success" id="stat-today">0</div>
+                            </div>
+                            <i class="bi bi-calendar-day fs-1 text-success opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card stat-card border-info-glass h-100">
+                    <div class="card-body p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="stat-label mb-1">Read</div>
+                                <div class="stat-value text-info" id="stat-read">0</div>
+                            </div>
+                            <i class="bi bi-envelope-open fs-1 text-info opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Bar -->
+        <div class="card mb-4 animate-entry delay-2">
+            <div class="card-body p-3">
+                <div class="row g-3 align-items-center">
+                    <div class="col-md-6">
+                        <div class="input-group">
+                            <span class="input-group-text border-end-0"><i class="bi bi-search text-muted"></i></span>
+                            <input type="text" class="form-control border-start-0 ps-0" id="search-input" placeholder="Search by employee, title, or message...">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-select" id="status-select">
+                            <option value="">Status: All</option>
+                            <option value="unread">Unread</option>
+                            <option value="read">Read</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <button class="btn btn-primary w-100 fw-bold shadow-sm" onclick="NotificationsModule.openSimpleModal()">
+                            <i class="bi bi-send me-1"></i> Send New
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notifications List -->
+        <div class="row g-3 animate-entry delay-3" id="notifications-list">
+            <div class="col-12 text-center py-5">
+                <div class="spinner-border text-primary" role="status"></div>
+                <p class="text-muted mt-2">Loading notifications...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Send Notification -->
+    <div class="modal fade" id="sendSimpleModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title text-white">
+                        <i class="bi bi-send text-primary me-2"></i>Send Notification
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="simpleNotificationForm">
+                        <div class="mb-4">
+                            <label class="form-label text-warning small text-uppercase fw-bold ls-1 mb-2">1. Recipient</label>
+                            <div class="input-group mb-2">
+                                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                                <input type="text" class="form-control" id="searchSimpleEmployee" placeholder="Search employee...">
+                            </div>
+                            <select class="form-select border-secondary" id="selectSimpleEmployee" required size="5" style="min-height: 120px;">
+                                <option value="">Select...</option>
+                            </select>
+                            <div class="mt-2 small text-muted d-flex justify-content-between">
+                                <span><i class="bi bi-info-circle me-1"></i>Select an employee</span>
+                                <span id="simpleEmployeeCount">0 available</span>
+                            </div>
+                        </div>
+
+                        <!-- Employee Information -->
+                        <div class="info-card-glass p-3 mb-4" id="simple-employee-info" style="display: none;">
+                            <h6 class="text-info mb-2 small text-uppercase fw-bold"><i class="bi bi-person-check me-2"></i>Selected</h6>
+                            <div class="row g-1 small">
+                                <div class="col-12"><span class="text-muted">Name:</span> <span class="text-white fw-bold ms-1" id="simple-name-info">-</span></div>
+                                <div class="col-12"><span class="text-muted">Email:</span> <span class="text-white ms-1" id="simple-email-info">-</span></div>
+                                <div class="col-6"><span class="text-muted">Dept:</span> <span class="text-white ms-1" id="simple-department-info">-</span></div>
+                                <div class="col-6"><span class="text-muted">ID:</span> <span class="text-white font-monospace ms-1" id="simple-code-info">-</span></div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label text-warning small text-uppercase fw-bold ls-1 mb-2">2. Content</label>
+                            <label class="form-label small">Title *</label>
+                            <input type="text" class="form-control" id="txtSimpleTitle" required maxlength="100" placeholder="Brief subject">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small">Message *</label>
+                            <textarea class="form-control" id="txtSimpleMessage" rows="3" required maxlength="500" placeholder="Write the message here..."></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-light border-0" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary px-4" onclick="NotificationsModule.sendSimple()">
+                        <i class="bi bi-send me-2"></i>Send
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // NOTIFICATIONS MODULE (CLEAN)
+        window.NotificationsModule = (function () {
+            'use strict';
+
+            const state = {
+                notifications: [],
+                employees: [],
+                simpleModalInstance: null
+            };
+
+            async function apiCall(url, options = {}) {
+                try {
+                    const response = await fetch(url, { credentials: 'include', ...options });
+                    if (!response.ok) {
+                        let errMsg = `Error ${response.status}`;
+                        try {
+                            const data = await response.json();
+                            if (data.message) errMsg = data.message;
+                        } catch (e) { }
+                        throw new Error(errMsg);
+                    }
+                    return await response.json();
+                } catch (error) {
+                    console.error('API Error:', error);
+                    showAlert(error.message, 'danger');
+                    throw error;
+                }
+            }
+
+            async function loadNotifications() {
+                try {
+                    state.notifications = await apiCall('/api/notifications');
+                    updateStatistics();
+                    renderNotifications();
+                } catch (error) {
+                    document.getElementById('notifications-list').innerHTML = '<div class="col-12 text-center text-danger">Error loading data</div>';
+                }
+            }
+
+            async function loadEmployees() {
+                try {
+                    state.employees = await apiCall('/api/employees?includeInactive=false');
+                } catch (error) { console.error(error); }
+            }
+
+            async function loadStatistics() {
+                try {
+                    const stats = await apiCall('/api/notifications/statistics');
+                    document.getElementById('stat-total').textContent = stats.totalNotifications;
+                    document.getElementById('stat-unread').textContent = stats.unread;
+                    document.getElementById('stat-read').textContent = stats.read;
+                    document.getElementById('stat-today').textContent = stats.todayNotifications;
+                } catch (e) { }
+            }
+
+            // --- RENDERING ---
+            function renderNotifications() {
+                const container = document.getElementById('notifications-list');
+                if (state.notifications.length === 0) {
+                    container.innerHTML = `
+                            <div class="col-12 text-center text-muted py-5">
+                                <i class="bi bi-bell fs-1 d-block mb-3 opacity-50"></i>
+                                <h5>No notifications</h5>
+                                <button class="btn btn-sm btn-primary mt-3" onclick="NotificationsModule.openSimpleModal()">Create New</button>
+                            </div>`;
+                    return;
+                }
+
+                container.innerHTML = state.notifications.map(notif => `
+                        <div class="col-md-6 col-lg-4">
+                            <div class="card card-notification h-100">
+                                <div class="card-body d-flex flex-column">
+                                    <div class="d-flex align-items-start mb-3">
+                                        <img src="${notif.employee?.photoUrl || ''}" class="avatar rounded-circle me-3"
+                                             onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(notif.employee?.name || 'User')}&background=random&color=fff'">
+                                        <div class="flex-grow-1 overflow-hidden">
+                                            <h6 class="card-title mb-1 fw-bold text-white text-truncate" title="${notif.title}">${notif.title}</h6>
+                                            <div class="small text-muted text-truncate">${notif.employee?.name || 'Unassigned'}</div>
+                                            <span class="badge badge-glass text-light mt-1">${notif.employee?.department || 'N/A'}</span>
+                                        </div>
+                                        <span class="badge ${notif.isRead ? 'bg-secondary' : 'bg-warning'} bg-opacity-75 ms-2">
+                                            ${notif.isRead ? '<i class="bi bi-envelope-open"></i>' : '<i class="bi bi-envelope-fill"></i>'}
+                                        </span>
+                                    </div>
+
+                                    <div class="card-text small text-light opacity-75 mb-3 flex-grow-1" style="white-space: pre-line;">
+                                        ${notif.message}
+                                    </div>
+
+                                    <div class="mt-auto pt-3 border-top border-secondary border-opacity-25 d-flex justify-content-between align-items-center">
+                                        <small class="text-muted">
+                                            <i class="bi bi-clock me-1"></i>${new Date(notif.sentAt).toLocaleDateString('en-US')}
+                                        </small>
+                                        <button class="btn btn-sm btn-outline-danger border-0" onclick="NotificationsModule.deleteNotification(${notif.notificationId}, '${notif.title}')">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+            }
+
+            // --- SELECTS ---
+            function populateSimpleSelect() {
+                const sel = document.getElementById('selectSimpleEmployee');
+                const cnt = document.getElementById('simpleEmployeeCount');
+                sel.innerHTML = '<option value="">Select...</option>';
+                let count = 0;
+                state.employees.forEach(e => {
+                    const opt = document.createElement('option');
+                    opt.value = e.employeeId;
+                    opt.textContent = `${e.employeeCode} - ${e.name}`;
+                    opt.dataset.name = e.name;
+                    opt.dataset.email = e.email;
+                    opt.dataset.department = e.department;
+                    opt.dataset.code = e.employeeCode;
+                    sel.appendChild(opt);
+                    count++;
+                });
+                if (cnt) cnt.textContent = count + " available";
+            }
+
+            // --- SEARCH IN SELECTS ---
+            function configureSearch(inputId, selectId, countId) {
+                const inp = document.getElementById(inputId);
+                const sel = document.getElementById(selectId);
+                const cnt = document.getElementById(countId);
+                if (!inp || !sel) return;
+
+                inp.oninput = function () {
+                    const txt = this.value.toLowerCase();
+                    let visible = 0;
+                    Array.from(sel.options).forEach(opt => {
+                        if (!opt.value) return;
+                        const match = opt.textContent.toLowerCase().includes(txt);
+                        opt.style.display = match ? '' : 'none';
+                        if (match) visible++;
+
+                    });
+                    if (cnt) cnt.textContent = visible + " available";
+                };
+                inp.value = '';
+            }
+
+            // --- MODALS ---
+            async function openSimpleModal() {
+                await loadEmployees();
+                document.getElementById('simpleNotificationForm').reset();
+                document.getElementById('simple-employee-info').style.display = 'none';
+                populateSimpleSelect();
+                configureSearch('searchSimpleEmployee', 'selectSimpleEmployee', 'simpleEmployeeCount');
+
+                const sel = document.getElementById('selectSimpleEmployee');
+                sel.onchange = function () {
+                    const opt = this.options[this.selectedIndex];
+                    if (opt.value) {
+                        document.getElementById('simple-name-info').textContent = opt.dataset.name;
+                        document.getElementById('simple-email-info').textContent = opt.dataset.email;
+                        document.getElementById('simple-department-info').textContent = opt.dataset.department;
+                        document.getElementById('simple-code-info').textContent = opt.dataset.code;
+                        document.getElementById('simple-employee-info').style.display = 'block';
+                        document.getElementById('searchSimpleEmployee').value = opt.dataset.name;
+                    } else {
+                        document.getElementById('simple-employee-info').style.display = 'none';
+                    }
+                };
+
+                if (!state.simpleModalInstance) state.simpleModalInstance = new bootstrap.Modal(document.getElementById('sendSimpleModal'));
+                state.simpleModalInstance.show();
+            }
+
+            // --- SENDING ---
+            async function sendSimple() {
+                const form = document.getElementById('simpleNotificationForm');
+                if (!form.checkValidity()) { form.reportValidity(); return; }
+
+                const btn = document.querySelector('#sendSimpleModal .btn-primary');
+                const original = btn.innerHTML;
+                btn.disabled = true; btn.innerHTML = 'Sending...';
+
+                try {
+                    await apiCall('/api/notifications/fallback', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            employeeId: parseInt(document.getElementById('selectSimpleEmployee').value),
+                            title: document.getElementById('txtSimpleTitle').value.trim(),
+                            message: document.getElementById('txtSimpleMessage').value.trim()
+                        })
+                    });
+                    showAlert('Sent successfully', 'success');
+                    state.simpleModalInstance.hide();
+                    loadAll();
+                } catch (e) { } finally { btn.disabled = false; btn.innerHTML = original; }
+            }
+
+            async function deleteNotification(id, title) {
+                if (!confirm(`Delete "${title}"?`)) return;
+                try {
+                    await apiCall(`/api/notifications/${id}`, { method: 'DELETE' });
+                    showAlert('Deleted', 'success');
+                    loadAll();
+                } catch (e) { }
+            }
+
+            // --- UTILITIES ---
+            async function loadAll() {
+                await Promise.all([loadNotifications(), loadStatistics()]);
+            }
+
+            function showAlert(msg, type) {
+                const div = document.createElement('div');
+                div.className = `alert alert-${type} position-fixed top-0 start-50 translate-middle-x mt-3 z-3`;
+                div.innerHTML = `<i class="bi bi-info-circle me-2"></i>${msg}`;
+                document.body.appendChild(div);
+                setTimeout(() => div.remove(), 3000);
+            }
+
+            function updateStatistics() {
+                // Already handled in loadStatistics; empty function kept for compatibility
+            }
+
+            // INIT
+            async function init() {
+                if (!document.getElementById('notifications-container')) return;
+                await loadAll();
+
+                // UI Filters
+                const search = document.getElementById('search-input');
+                const filter = document.getElementById('status-select');
+                const run = () => {
+                    const txt = search.value.toLowerCase();
+                    const st = filter.value;
+                    const res = state.notifications.filter(n => {
+                        const txtMatch = n.title.toLowerCase().includes(txt) || (n.employee?.name || '').toLowerCase().includes(txt);
+                        const stMatch = st === '' ? true : (st === 'read' ? n.isRead : !n.isRead);
+                        return txtMatch && stMatch;
+                    });
+                    // Temporary local render
+                    const bak = state.notifications; state.notifications = res; renderNotifications(); state.notifications = bak;
+                };
+                if (search) search.oninput = run;
+                if (filter) filter.onchange = run;
+            }
+
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+            else init();
+
+            return { init, openSimpleModal, sendSimple, deleteNotification, loadAll };
+        })();
+    </script>
+</body>
+</html>

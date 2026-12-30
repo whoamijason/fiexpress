@@ -1,6 +1,6 @@
-﻿// ========================================
-// ARCHIVO: Controllers/RfidController.cs
-// Gestión de Tarjetas RFID
+// ========================================
+// FILE: Controllers/RfidController.cs
+// RFID Card Management
 // ========================================
 using fiexpress.Data;
 using fiexpress.Models;
@@ -15,7 +15,7 @@ namespace fiexpress.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    // [Authorize] // ⚠️ Comentar para desarrollo
+    // [Authorize] // Commented for development
     public class RfidController : ControllerBase
     {
         private readonly MyDbContext _context;
@@ -37,7 +37,7 @@ namespace fiexpress.Controllers
             var supervisorId = int.Parse(User.FindFirst("SupervisorId")?.Value
                               ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
             _captureService.StartCapture(supervisorId, duration);
-            return Ok(new { mensaje = "Modo de captura activado", duracion_segundos = duration });
+            return Ok(new { message = "Capture mode enabled", durationSeconds = duration });
         }
 
         // GET: api/rfid/capture/result
@@ -58,141 +58,139 @@ namespace fiexpress.Controllers
         {
             var supervisorId = int.Parse(User.FindFirst("SupervisorId")?.Value
                               ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value);
-            var activo = _captureService.IsCaptureActive(supervisorId);
-            return Ok(new { activo });
+            var active = _captureService.IsCaptureActive(supervisorId);
+            return Ok(new { active });
         }
 
-        // POST: api/rfid/capture/unknown (para ESP32)
+        // POST: api/rfid/capture/unknown (for ESP32)
         [HttpPost("capture/unknown")]
         [AllowAnonymous]
-        public IActionResult CaptureUnknown([FromBody] CapturaRfidDto dto)
+        public IActionResult CaptureUnknown([FromBody] CaptureRfidDto dto)
         {
-            if (!string.IsNullOrWhiteSpace(dto.codigoRfid))
+            if (!string.IsNullOrWhiteSpace(dto.RfidCode))
             {
-                _captureService.CaptureUnknownRfid(dto.codigoRfid);
-                return Ok(new { mensaje = "Código RFID capturado para supervisores activos" });
+                _captureService.CaptureUnknownRfid(dto.RfidCode);
+                return Ok(new { message = "RFID code captured for active supervisors" });
             }
-            return BadRequest(new { mensaje = "Código RFID requerido" });
+            return BadRequest(new { message = "RFID code is required" });
         }
-
-      
 
         // GET: api/rfid
         [HttpGet]
-        public async Task<IActionResult> GetAll([FromQuery] bool incluirInactivos = false)
+        public async Task<IActionResult> GetAll([FromQuery] bool includeInactive = false)
         {
             try
             {
-                var query = _context.Rfids
-                    .Include(r => r.Empleado)
-                        .ThenInclude(e => e.Departamento)
+                var query = _context.RfidCards
+                    .Include(r => r.Employee)
+                        .ThenInclude(e => e.Department)
                     .AsQueryable();
 
-                if (!incluirInactivos)
+                if (!includeInactive)
                 {
-                    query = query.Where(r => r.activo);
+                    query = query.Where(r => r.Active);
                 }
 
-                var rfids = await query
+                var rfidCards = await query
                     .Select(r => new
                     {
-                        r.idRfid,
-                        r.codigo_rfid,
-                        r.fecha_asignacion,
-                        r.activo,
-                        empleado = new
+                        r.RfidCardId,
+                        r.RfidCode,
+                        r.AssignedDate,
+                        r.Active,
+                        employee = new
                         {
-                            r.Empleado.idEmpleado,
-                            r.Empleado.codigo_empleado,
-                            r.Empleado.nombre,
-                            r.Empleado.email,
-                            r.Empleado.foto_url,
-                            departamento = r.Empleado.Departamento.nombre
+                            r.Employee.EmployeeId,
+                            r.Employee.EmployeeCode,
+                            r.Employee.Name,
+                            r.Employee.Email,
+                            r.Employee.PhotoUrl,
+                            department = r.Employee.Department.Name
                         }
                     })
-                    .OrderBy(r => r.empleado.nombre)
+                    .OrderBy(r => r.employee.Name)
                     .ToListAsync();
 
-                return Ok(rfids);
+                return Ok(rfidCards);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error al obtener tarjetas RFID");
-                return StatusCode(500, new { mensaje = "Error al obtener tarjetas RFID" });
+                _logger.LogError(ex, "Error retrieving RFID cards");
+                return StatusCode(500, new { message = "Error retrieving RFID cards" });
             }
         }
 
-        // GET: api/rfid/empleado/{idEmpleado}
-        [HttpGet("empleado/{idEmpleado}")]
-        public async Task<IActionResult> GetByEmpleado(int idEmpleado)
+        // GET: api/rfid/employee/{employeeId}
+        [HttpGet("employee/{employeeId}")]
+        public async Task<IActionResult> GetByEmployee(int employeeId)
         {
             try
             {
-                var rfids = await _context.Rfids
-                    .Where(r => r.idEmpleadoAsignado == idEmpleado)
-                    .OrderByDescending(r => r.fecha_asignacion)
+                var rfidCards = await _context.RfidCards
+                    .Where(r => r.AssignedEmployeeId == employeeId)
+                    .OrderByDescending(r => r.AssignedDate)
                     .ToListAsync();
 
-                return Ok(rfids);
+                return Ok(rfidCards);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error al obtener tarjetas del empleado {Id}", idEmpleado);
-                return StatusCode(500, new { mensaje = "Error al obtener tarjetas" });
+                _logger.LogError(ex, "Error retrieving cards for employee {Id}", employeeId);
+                return StatusCode(500, new { message = "Error retrieving cards" });
             }
         }
 
-        // GET: api/rfid/verificar/{codigoRfid}
-        [HttpGet("verificar/{codigoRfid}")]
-        [AllowAnonymous] // El ESP32 puede verificar sin autenticación
-        public async Task<IActionResult> VerificarTarjeta(string codigoRfid)
+        // GET: api/rfid/verify/{rfidCode}
+        [HttpGet("verify/{rfidCode}")]
+        [AllowAnonymous] // ESP32 device can verify cards without authentication
+        public async Task<IActionResult> VerifyCard(string rfidCode)
         {
             try
             {
-                var rfid = await _context.Rfids
-                    .Include(r => r.Empleado)
-                        .ThenInclude(e => e.Departamento)
-                    .Include(r => r.Empleado)
-                        .ThenInclude(e => e.Rol)
-                    .FirstOrDefaultAsync(r => r.codigo_rfid == codigoRfid && r.activo);
+                var rfid = await _context.RfidCards
+                    .Include(r => r.Employee)
+                        .ThenInclude(e => e.Department)
+                    .Include(r => r.Employee)
+                        .ThenInclude(e => e.Role)
+                    .FirstOrDefaultAsync(r => r.RfidCode == rfidCode && r.Active);
 
                 if (rfid == null)
                 {
                     return NotFound(new
                     {
-                        mensaje = "Tarjeta no encontrada o inactiva",
-                        valida = false
+                        message = "Card not found or inactive",
+                        valid = false
                     });
                 }
 
-                if (!rfid.Empleado.activo)
+                if (!rfid.Employee.Active)
                 {
                     return Ok(new
                     {
-                        mensaje = "Empleado inactivo",
-                        valida = false
+                        message = "Employee is inactive",
+                        valid = false
                     });
                 }
 
                 return Ok(new
                 {
-                    mensaje = "Tarjeta válida",
-                    valida = true,
-                    empleado = new
+                    message = "Valid card",
+                    valid = true,
+                    employee = new
                     {
-                        rfid.Empleado.idEmpleado,
-                        rfid.Empleado.codigo_empleado,
-                        rfid.Empleado.nombre,
-                        rfid.Empleado.email,
-                        departamento = rfid.Empleado.Departamento.nombre,
-                        rol = rfid.Empleado.Rol.nombre
+                        rfid.Employee.EmployeeId,
+                        rfid.Employee.EmployeeCode,
+                        rfid.Employee.Name,
+                        rfid.Employee.Email,
+                        department = rfid.Employee.Department.Name,
+                        role = rfid.Employee.Role.Name
                     }
                 });
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error al verificar tarjeta {Codigo}", codigoRfid);
-                return StatusCode(500, new { mensaje = "Error al verificar tarjeta" });
+                _logger.LogError(ex, "Error verifying card {Code}", rfidCode);
+                return StatusCode(500, new { message = "Error verifying card" });
             }
         }
 
@@ -202,40 +200,40 @@ namespace fiexpress.Controllers
         {
             try
             {
-                // Validar que no exista el código RFID
-                if (await _context.Rfids.AnyAsync(r => r.codigo_rfid == dto.CodigoRfid))
+                // Validate unique RFID code
+                if (await _context.RfidCards.AnyAsync(r => r.RfidCode == dto.RfidCode))
                 {
-                    return BadRequest(new { mensaje = "El código RFID ya existe" });
+                    return BadRequest(new { message = "RFID code already exists" });
                 }
 
-                // Validar que el empleado exista
-                var empleado = await _context.Empleados.FindAsync(dto.IdEmpleado);
-                if (empleado == null)
+                // Validate employee exists
+                var employee = await _context.Employees.FindAsync(dto.EmployeeId);
+                if (employee == null)
                 {
-                    return BadRequest(new { mensaje = "El empleado no existe" });
+                    return BadRequest(new { message = "Employee does not exist" });
                 }
 
-                var rfid = new Rfid
+                var rfid = new RfidCard
                 {
-                    codigo_rfid = dto.CodigoRfid,
-                    idEmpleadoAsignado = dto.IdEmpleado,
-                    fecha_asignacion = DateOnly.FromDateTime(DateTime.Now),
-                    activo = true
+                    RfidCode = dto.RfidCode,
+                    AssignedEmployeeId = dto.EmployeeId,
+                    AssignedDate = DateOnly.FromDateTime(DateTime.Now),
+                    Active = true
                 };
 
-                _context.Rfids.Add(rfid);
+                _context.RfidCards.Add(rfid);
                 await _context.SaveChangesAsync();
 
-                return CreatedAtAction(nameof(GetAll), new { id = rfid.idRfid }, new
+                return CreatedAtAction(nameof(GetAll), new { id = rfid.RfidCardId }, new
                 {
-                    mensaje = "Tarjeta RFID asignada exitosamente",
-                    rfid.idRfid
+                    message = "RFID card assigned successfully",
+                    rfid.RfidCardId
                 });
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error al crear tarjeta RFID");
-                return StatusCode(500, new { mensaje = "Error al crear tarjeta RFID" });
+                _logger.LogError(ex, "Error creating RFID card");
+                return StatusCode(500, new { message = "Error creating RFID card" });
             }
         }
 
@@ -245,31 +243,31 @@ namespace fiexpress.Controllers
         {
             try
             {
-                var rfid = await _context.Rfids.FindAsync(id);
+                var rfid = await _context.RfidCards.FindAsync(id);
 
                 if (rfid == null)
                 {
-                    return NotFound(new { mensaje = $"Tarjeta RFID con ID {id} no encontrada" });
+                    return NotFound(new { message = $"RFID card with ID {id} not found" });
                 }
 
-                // Validar código único (si cambió)
-                if (dto.CodigoRfid != rfid.codigo_rfid &&
-                    await _context.Rfids.AnyAsync(r => r.codigo_rfid == dto.CodigoRfid && r.idRfid != id))
+                // Validate unique code if changed
+                if (dto.RfidCode != rfid.RfidCode &&
+                    await _context.RfidCards.AnyAsync(r => r.RfidCode == dto.RfidCode && r.RfidCardId != id))
                 {
-                    return BadRequest(new { mensaje = "El código RFID ya existe" });
+                    return BadRequest(new { message = "RFID code already exists" });
                 }
 
-                rfid.codigo_rfid = dto.CodigoRfid;
-                rfid.idEmpleadoAsignado = dto.IdEmpleado;
+                rfid.RfidCode = dto.RfidCode;
+                rfid.AssignedEmployeeId = dto.EmployeeId;
 
                 await _context.SaveChangesAsync();
 
-                return Ok(new { mensaje = "Tarjeta RFID actualizada exitosamente" });
+                return Ok(new { message = "RFID card updated successfully" });
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error al actualizar tarjeta RFID {Id}", id);
-                return StatusCode(500, new { mensaje = "Error al actualizar tarjeta RFID" });
+                _logger.LogError(ex, "Error updating RFID card {Id}", id);
+                return StatusCode(500, new { message = "Error updating RFID card" });
             }
         }
 
@@ -279,87 +277,84 @@ namespace fiexpress.Controllers
         {
             try
             {
-                var rfid = await _context.Rfids.FindAsync(id);
+                var rfid = await _context.RfidCards.FindAsync(id);
 
                 if (rfid == null)
                 {
-                    return NotFound(new { mensaje = $"Tarjeta RFID con ID {id} no encontrada" });
+                    return NotFound(new { message = $"RFID card with ID {id} not found" });
                 }
 
-                // Desactivar en lugar de eliminar
-                rfid.activo = false;
+                // Deactivate instead of hard-deleting
+                rfid.Active = false;
                 await _context.SaveChangesAsync();
 
-                return Ok(new { mensaje = "Tarjeta RFID desactivada exitosamente" });
+                return Ok(new { message = "RFID card deactivated successfully" });
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error al desactivar tarjeta RFID {Id}", id);
-                return StatusCode(500, new { mensaje = "Error al desactivar tarjeta RFID" });
+                _logger.LogError(ex, "Error deactivating RFID card {Id}", id);
+                return StatusCode(500, new { message = "Error deactivating RFID card" });
             }
         }
 
-        // PUT: api/rfid/{id}/activar
-        [HttpPut("{id}/activar")]
-        public async Task<IActionResult> Activar(int id)
+        // PUT: api/rfid/{id}/activate
+        [HttpPut("{id}/activate")]
+        public async Task<IActionResult> Activate(int id)
         {
             try
             {
-                var rfid = await _context.Rfids.FindAsync(id);
+                var rfid = await _context.RfidCards.FindAsync(id);
 
                 if (rfid == null)
                 {
-                    return NotFound(new { mensaje = $"Tarjeta RFID con ID {id} no encontrada" });
+                    return NotFound(new { message = $"RFID card with ID {id} not found" });
                 }
 
-                rfid.activo = true;
+                rfid.Active = true;
                 await _context.SaveChangesAsync();
 
-                return Ok(new { mensaje = "Tarjeta RFID activada exitosamente" });
+                return Ok(new { message = "RFID card activated successfully" });
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error al activar tarjeta RFID {Id}", id);
-                return StatusCode(500, new { mensaje = "Error al activar tarjeta RFID" });
+                _logger.LogError(ex, "Error activating RFID card {Id}", id);
+                return StatusCode(500, new { message = "Error activating RFID card" });
             }
         }
 
-
-
-
-        // GET: api/rfid/empleados-sin-tarjeta
-        [HttpGet("empleados-sin-tarjeta")]
-        public async Task<IActionResult> GetEmpleadosSinTarjeta()
+        // GET: api/rfid/employees-without-card
+        [HttpGet("employees-without-card")]
+        public async Task<IActionResult> GetEmployeesWithoutCard()
         {
             try
             {
-                // Obtener IDs de empleados que YA tienen tarjeta activa
-                var empleadosConTarjeta = await _context.Rfids
-                    .Where(r => r.activo)
-                    .Select(r => r.idEmpleadoAsignado)
+                // Retrieve IDs of employees who already have an active card
+                var employeesWithCard = await _context.RfidCards
+                    .Where(r => r.Active)
+                    .Select(r => r.AssignedEmployeeId)
                     .ToListAsync();
 
-                // Obtener empleados activos SIN tarjeta
-                var empleados = await _context.Empleados
-                    .Include(e => e.Departamento)
-                    .Where(e => e.activo && !empleadosConTarjeta.Contains(e.idEmpleado))
+                // Retrieve active employees without a card
+                var employees = await _context.Employees
+                    .Include(e => e.Department)
+                    .Where(e => e.Active && !employeesWithCard.Contains(e.EmployeeId))
                     .Select(e => new
                     {
-                        e.idEmpleado,
-                        e.codigo_empleado,
-                        e.nombre,
-                        e.email,
-                        departamento = e.Departamento.nombre
+                        e.EmployeeId,
+                        e.EmployeeCode,
+                        e.Name,
+                        e.Email,
+                        department = e.Department.Name
                     })
-                    .OrderBy(e => e.nombre)
+                    .OrderBy(e => e.Name)
                     .ToListAsync();
 
-                return Ok(empleados);
+                return Ok(employees);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error al obtener empleados sin tarjeta");
-                return StatusCode(500, new { mensaje = "Error al obtener empleados" });
+                _logger.LogError(ex, "Error retrieving employees without a card");
+                return StatusCode(500, new { message = "Error retrieving employees" });
             }
         }
     }
@@ -368,22 +363,23 @@ namespace fiexpress.Controllers
     public class RfidCreateDto
     {
         [Required, MaxLength(50)]
-        public string CodigoRfid { get; set; }
+        public string RfidCode { get; set; }
 
         [Required]
-        public int IdEmpleado { get; set; }
+        public int EmployeeId { get; set; }
     }
 
     public class RfidUpdateDto
     {
         [Required, MaxLength(50)]
-        public string CodigoRfid { get; set; }
+        public string RfidCode { get; set; }
 
         [Required]
-        public int IdEmpleado { get; set; }
+        public int EmployeeId { get; set; }
     }
-    public class CapturaRfidDto
+
+    public class CaptureRfidDto
     {
-        public string codigoRfid { get; set; }
+        public string RfidCode { get; set; }
     }
 }

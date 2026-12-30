@@ -1,9 +1,9 @@
-﻿// Services/TelegramService.cs
+// Services/TelegramService.cs
 using fiexpress.Data;
-using fiexpress.Models;
-using Microsoft.Extensions.Options;
 using fiexpress.Extensions;
+using fiexpress.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using System.Text;
 using System.Text.Json;
 
@@ -11,7 +11,7 @@ namespace fiexpress.Services
 {
     public interface ITelegramService
     {
-        Task<bool> SendRFIDAlertAsync(string codigoRFID, string ip);
+        Task<bool> SendRFIDAlertAsync(string rfidCode, string ip);
         Task<bool> SendToAdminsAsync(string message);
         Task<bool> SendToSupervisorsAsync(string message);
         Task<bool> SendBroadcastAsync(string message);
@@ -33,8 +33,6 @@ namespace fiexpress.Services
             _logger = logger;
             _httpClient = httpClient;
         }
-
-       
 
         public async Task<bool> SendToAdminsAsync(string message)
         {
@@ -59,30 +57,30 @@ namespace fiexpress.Services
             return await GetAllAdminAndSupervisorChatIdsAsync();
         }
 
-        public async Task<bool> SendRFIDAlertAsync(string codigoRFID, string ip)
+        public async Task<bool> SendRFIDAlertAsync(string rfidCode, string ip)
         {
             try
             {
-                _logger.LogInformation($"🔔 INICIANDO ALERTA TELEGRAM - RFID: {codigoRFID}, IP: {ip}");
+                _logger.LogInformation($"Starting Telegram alert - RFID: {rfidCode}, IP: {ip}");
 
-                var message = $"🚨 *ALERTA DE SEGURIDAD* 🚨\n\n" +
-                             $"*Intento de fichaje no autorizado detectado*\n\n" +
-                             $"📋 *RFID:* `{codigoRFID}`\n" +
+                var message = $"🚨 *SECURITY ALERT* 🚨\n\n" +
+                             $"*Unauthorized clock-in attempt detected*\n\n" +
+                             $"📋 *RFID:* `{rfidCode}`\n" +
                              $"🌐 *IP:* `{ip}`\n" +
-                             $"📍 *Origen:* `{(ip.Contains("ESP32") ? "Dispositivo Físico" : "Swagger/Web")}`\n" +
-                             $"⏰ *Hora:* `{DateTime.Now:dd/MM/yyyy HH:mm:ss}`\n\n" +
-                             $"⚠️ *Revisar sistema inmediatamente*";
+                             $"📍 *Source:* `{(ip.Contains("ESP32") ? "Physical Device" : "Swagger/Web")}`\n" +
+                             $"⏰ *Time:* `{DateTime.Now:yyyy-MM-dd HH:mm:ss}`\n\n" +
+                             $"⚠️ *Review the system immediately*";
 
-                _logger.LogInformation($"📝 Mensaje Telegram preparado: {message}");
+                _logger.LogInformation($"Telegram message prepared: {message}");
 
                 var result = await SendToAdminsAndSupervisorsAsync(message);
 
-                _logger.LogInformation($"📤 Resultado envío Telegram: {result}");
+                _logger.LogInformation($"Telegram delivery result: {result}");
                 return result;
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "❌ ERROR CRÍTICO en SendRFIDAlertAsync");
+                _logger.LogError(ex, "Critical error in SendRFIDAlertAsync");
                 return false;
             }
         }
@@ -91,26 +89,26 @@ namespace fiexpress.Services
         {
             try
             {
-                _logger.LogInformation("🔍 Buscando Chat IDs para notificación...");
+                _logger.LogInformation("Searching for Chat IDs for notification...");
 
                 var chatIds = await GetAllAdminAndSupervisorChatIdsAsync();
 
-                _logger.LogInformation($"👥 Chat IDs encontrados: {chatIds.Count} -> [{string.Join(", ", chatIds)}]");
+                _logger.LogInformation($"Chat IDs found: {chatIds.Count} -> [{string.Join(", ", chatIds)}]");
 
                 if (!chatIds.Any())
                 {
-                    _logger.LogWarning("⚠️ No hay Chat IDs configurados para enviar notificaciones");
+                    _logger.LogWarning("No Chat IDs configured to send notifications");
                     return false;
                 }
 
                 var result = await SendBulkMessageAsync(chatIds, message);
-                _logger.LogInformation($"📊 Resultado envío masivo: {result} (para {chatIds.Count} chats)");
+                _logger.LogInformation($"Bulk send result: {result} (for {chatIds.Count} chats)");
 
                 return result;
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "❌ Error en SendToAdminsAndSupervisorsAsync");
+                _logger.LogError(ex, "Error in SendToAdminsAndSupervisorsAsync");
                 return false;
             }
         }
@@ -119,45 +117,45 @@ namespace fiexpress.Services
         {
             try
             {
-                // Primero intentar obtener de la base de datos
-                var chatIdsFromDb = await _context.Usuarios
-                    .Include(u => u.Empleado)
-                    .Where(u => u.activo &&
-                           (u.Empleado.Rol.nombre == "Admin" || u.Empleado.Supervisor != null) &&
-                           u.Empleado.telegram_chat_id != null)
-                    .Select(u => u.Empleado.telegram_chat_id.Value)
+                // First attempt to retrieve from the database
+                var chatIdsFromDb = await _context.Users
+                    .Include(u => u.Employee)
+                    .Where(u => u.Active &&
+                           (u.Employee.Role.Name == "Admin" || u.Employee.Supervisor != null) &&
+                           u.Employee.TelegramChatId != null)
+                    .Select(u => u.Employee.TelegramChatId.Value)
                     .ToListAsync();
 
                 if (chatIdsFromDb.Any())
                 {
-                    _logger.LogInformation($"📊 Chat IDs desde BD: {string.Join(", ", chatIdsFromDb)}");
+                    _logger.LogInformation($"Chat IDs from DB: {string.Join(", ", chatIdsFromDb)}");
                     return chatIdsFromDb;
                 }
 
-                // Si no hay en BD, usar los de configuración
+                // Fallback to configuration settings
                 if (_settings.AdminChatIds.Any())
                 {
-                    _logger.LogInformation($"📊 Chat IDs desde configuración: {string.Join(", ", _settings.AdminChatIds)}");
+                    _logger.LogInformation($"Chat IDs from configuration: {string.Join(", ", _settings.AdminChatIds)}");
                     return _settings.AdminChatIds.ToList();
                 }
 
-                _logger.LogWarning("⚠️ No se encontraron Chat IDs configurados");
+                _logger.LogWarning("No configured Chat IDs found");
                 return new List<long>();
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "❌ Error obteniendo Chat IDs");
+                _logger.LogError(ex, "Error retrieving Chat IDs");
                 return _settings.AdminChatIds.Any() ? _settings.AdminChatIds.ToList() : new List<long>();
             }
         }
 
         private async Task<List<long>> GetSupervisorChatIdsAsync()
         {
-            var chatIds = await _context.Usuarios
-                .Include(u => u.Empleado)
-                .Where(u => u.activo && u.Empleado.Supervisor != null &&
-                       u.Empleado.telegram_chat_id != null)
-                .Select(u => u.Empleado.telegram_chat_id.Value)
+            var chatIds = await _context.Users
+                .Include(u => u.Employee)
+                .Where(u => u.Active && u.Employee.Supervisor != null &&
+                       u.Employee.TelegramChatId != null)
+                .Select(u => u.Employee.TelegramChatId.Value)
                 .ToListAsync();
 
             return chatIds;
@@ -167,7 +165,7 @@ namespace fiexpress.Services
         {
             if (!chatIds.Any())
             {
-                _logger.LogWarning("⚠️ No hay Chat IDs para enviar mensajes");
+                _logger.LogWarning("No Chat IDs available to send messages");
                 return false;
             }
 
@@ -175,17 +173,16 @@ namespace fiexpress.Services
             var results = await Task.WhenAll(tasks);
 
             var successCount = results.Count(r => r);
-            _logger.LogInformation($"📤 Telegram: {successCount}/{chatIds.Count} mensajes enviados exitosamente");
+            _logger.LogInformation($"Telegram: {successCount}/{chatIds.Count} messages sent successfully");
 
             return successCount > 0;
         }
-
 
         private async Task<bool> SendSingleMessageAsync(long chatId, string message)
         {
             try
             {
-                _logger.LogInformation($"📤 Enviando Telegram a ChatID: {chatId}");
+                _logger.LogInformation($"Sending Telegram message to ChatID: {chatId}");
 
                 var url = $"https://api.telegram.org/bot{_settings.BotToken}/sendMessage";
 
@@ -200,34 +197,33 @@ namespace fiexpress.Services
                 var json = JsonSerializer.Serialize(payload);
                 var content = new StringContent(json, Encoding.UTF8, "application/json");
 
-                // ✅ Agregar timeout y políticas de retry
+                // Apply request timeout
                 using var timeoutToken = new CancellationTokenSource(TimeSpan.FromSeconds(15));
 
                 var response = await _httpClient.PostAsync(url, content, timeoutToken.Token);
 
                 if (response.IsSuccessStatusCode)
                 {
-                    _logger.LogInformation($"✅ Telegram enviado EXITOSAMENTE a ChatID: {chatId}");
+                    _logger.LogInformation($"Telegram message sent successfully to ChatID: {chatId}");
                     return true;
                 }
                 else
                 {
                     var errorContent = await response.Content.ReadAsStringAsync();
-                    _logger.LogError($"❌ Error Telegram para {chatId}: {response.StatusCode} - {errorContent}");
+                    _logger.LogError($"Telegram error for {chatId}: {response.StatusCode} - {errorContent}");
                     return false;
                 }
             }
             catch (TaskCanceledException)
             {
-                _logger.LogError($"⏰ TIMEOUT enviando Telegram a {chatId}");
+                _logger.LogError($"Timeout sending Telegram message to {chatId}");
                 return false;
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, $"💥 ERROR CRÍTICO enviando Telegram a {chatId}");
+                _logger.LogError(ex, $"Critical error sending Telegram message to {chatId}");
                 return false;
             }
         }
-
     }
 }

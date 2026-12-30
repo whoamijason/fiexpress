@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Notifications - Attendance System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        /* ===== VISUAL STYLES (Consistent Glassmorphism Dark) ===== */
+        :root {
+            --glass-bg: rgba(16, 26, 43, 0.85);
+            --border-light: rgba(255, 255, 255, 0.1);
+            --text-muted: #bdc3c7;
+            --accent-color: #3498db;
+        }
+
+        body {
+            color: white;
+            background-color: #0f172a;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-entry {
+            animation: fadeInUp 0.5s ease-out forwards;
+        }
+
+        .delay-1 {
+            animation-delay: 0.1s;
+        }
+
+        .delay-2 {
+            animation-delay: 0.2s;
+        }
+
+        .delay-3 {
+            animation-delay: 0.3s;
+        }
+
+        /* Panels and Cards */
+        .glass-panel, .card {
+            background: var(--glass-bg) !important;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--border-light) !important;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            border-radius: 12px;
+            color: white !important;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        /* Stats Cards (Solid Style) */
+        .stat-card {
+            background: var(--glass-bg) !important;
+            overflow: hidden;
+        }
+
+            .stat-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+                border-color: rgba(255, 255, 255, 0.3) !important;
+            }
+
+        /* Statistics Borders */
+        .border-primary-glass {
+            border-left: 4px solid #3498db !important;
+        }
+
+        .border-success-glass {
+            border-left: 4px solid #2ecc71 !important;
+        }
+
+        .border-warning-glass {
+            border-left: 4px solid #f1c40f !important;
+        }
+
+        .border-info-glass {
+            border-left: 4px solid #1abc9c !important;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Dark Inputs and Selects */
+        .form-control, .input-group-text {
+            background-color: rgba(255, 255, 255, 0.05) !important;
+            border: 1px solid var(--border-light) !important;
+            color: white !important;
+            backdrop-filter: blur(5px);
+        }
+
+            .form-control:focus {
+                background-color: rgba(255, 255, 255, 0.1) !important;
+                border-color: var(--accent-color) !important;
+                box-shadow: 0 0 0 0.25rem rgba(52, 152, 219, 0.25) !important;
+            }
+
+            .form-control::placeholder {
+                color: rgba(255,255,255,0.4);
+            }
+
+        /* Select Fix */
+        .form-select {
+            background-color: rgba(16, 26, 43, 0.95) !important;
+            border: 1px solid var(--border-light) !important;
+            color: white !important;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23ffffff' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e") !important;
+        }
+
+            .form-select option {
+                background-color: #1e293b !important;
+                color: white !important;
+                padding: 10px;
+            }
+
+        /* Notification Card */
+        .card-notification {
+            transition: transform 0.3s ease;
+            background: var(--glass-bg) !important;
+        }
+
+            .card-notification:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            }
+
+        /* Unread State (Neon Yellow Border) */
+        .border-warning-glass {
+            border-left: 4px solid #f1c40f !important;
+        }
+
+        /* Read State (Subtle Border) */
+        .border-read-glass {
+            border-left: 4px solid rgba(255, 255, 255, 0.1) !important;
+            opacity: 0.85;
+        }
+
+        /* Notification Icon */
+        .notification-icon {
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+            color: white;
+            font-size: 1.2rem;
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+        }
+
+        /* Badges */
+        .badge-glass {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.1);
+            backdrop-filter: blur(4px);
+            font-weight: normal;
+        }
+
+        /* Filter Buttons */
+        .btn-outline-primary:not(:hover):not(.active) {
+            color: var(--accent-color);
+            border-color: var(--accent-color);
+        }
+
+        .btn-outline-warning:not(:hover):not(.active) {
+            color: #f1c40f;
+            border-color: #f1c40f;
+        }
+
+        .btn-outline-success:not(:hover):not(.active) {
+            color: #2ecc71;
+            border-color: #2ecc71;
+        }
+
+        .text-muted {
+            color: #94a3b8 !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Employee Notifications View -->
+    <div class="container-fluid py-2" id="employee-notifications-container">
+
+        <!-- Header -->
+        <div class="row mb-4 animate-entry">
+            <div class="col-12">
+                <h2 class="mb-1 text-white">
+                    <i class="bi bi-bell-fill me-2" style="color: var(--accent-color);"></i>My Notifications
+                </h2>
+                <p class="mb-0 text-muted">Important messages from the system or your supervisor.</p>
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="row mb-4 animate-entry delay-1">
+            <div class="col-md-3 mb-3">
+                <div class="card stat-card border-primary-glass h-100">
+                    <div class="card-body p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="stat-label mb-1">Total</div>
+                                <div class="stat-value" id="stat-total-employee">0</div>
+                            </div>
+                            <i class="bi bi-bell fs-1 text-primary opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card stat-card border-warning-glass h-100">
+                    <div class="card-body p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="stat-label mb-1">Unread</div>
+                                <div class="stat-value text-warning" id="stat-unread-employee">0</div>
+                            </div>
+                            <i class="bi bi-envelope fs-1 text-warning opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card stat-card border-success-glass h-100">
+                    <div class="card-body p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="stat-label mb-1">Read</div>
+                                <div class="stat-value text-success" id="stat-read-employee">0</div>
+                            </div>
+                            <i class="bi bi-envelope-open fs-1 text-success opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card stat-card border-info-glass h-100">
+                    <div class="card-body p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="stat-label mb-1">This Month</div>
+                                <div class="stat-value text-info" id="stat-this-month-employee">0</div>
+                            </div>
+                            <i class="bi bi-calendar-month fs-1 text-info opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toolbar and Filters -->
+        <div class="card mb-4 animate-entry delay-2">
+            <div class="card-body p-3">
+                <div class="row g-3 align-items-center mb-3">
+                    <div class="col-md-8">
+                        <div class="btn-group shadow-sm" role="group">
+                            <button class="btn btn-outline-primary active" id="btn-all" onclick="EmployeeNotificationsModule.filterNotifications('all')">
+                                <i class="bi bi-inbox me-2"></i>All
+                            </button>
+                            <button class="btn btn-outline-warning" id="btn-unread" onclick="EmployeeNotificationsModule.filterNotifications('unread')">
+                                <i class="bi bi-envelope me-2"></i>Unread
+                            </button>
+                            <button class="btn btn-outline-success" id="btn-read" onclick="EmployeeNotificationsModule.filterNotifications('read')">
+                                <i class="bi bi-envelope-open me-2"></i>Read
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-md-end">
+                        <button class="btn btn-primary fw-bold shadow-sm w-100 w-md-auto" onclick="EmployeeNotificationsModule.markAllAsRead()">
+                            <i class="bi bi-check-all me-2"></i>Mark All as Read
+                        </button>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="input-group">
+                            <span class="input-group-text border-end-0"><i class="bi bi-search text-muted"></i></span>
+                            <input type="text" class="form-control border-start-0 ps-0" id="input-search-employee" placeholder="Search messages...">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-select" id="select-sort-employee">
+                            <option value="newest">Newest</option>
+                            <option value="oldest">Oldest</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-select" id="select-month-employee">
+                            <option value="all">Any date</option>
+                            <option value="this-month">This month</option>
+                            <option value="last-month">Last month</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notifications List -->
+        <div class="row g-3 animate-entry delay-3" id="employee-notifications-list">
+            <div class="col-12 text-center py-5">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="text-muted mt-2">Loading your notifications...</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // EMPLOYEE NOTIFICATIONS MODULE - Logic Preserved
+        window.EmployeeNotificationsModule = (function () {
+            'use strict';
+
+            const state = {
+                notifications: [],
+                filteredNotifications: [],
+                currentFilter: 'all'
+            };
+
+            async function apiCall(url, options = {}) {
+                try {
+                    const response = await fetch(url, { credentials: 'include', ...options });
+                    if (!response.ok) {
+                        let errorMessage = `Error ${response.status}`;
+                        try {
+                            const errData = await response.json();
+                            if (errData && errData.message) errorMessage = errData.message;
+                        } catch (_) { }
+                        throw new Error(errorMessage);
+                    }
+                    return await response.json();
+                } catch (error) {
+                    console.error('API Error:', error);
+                    showAlert(error.message, 'danger');
+                    throw error;
+                }
+            }
+
+            async function loadNotifications() {
+                console.log('Loading notifications...');
+                try {
+                    state.notifications = await apiCall('/api/notifications/my-notifications');
+                    state.filteredNotifications = [...state.notifications];
+                    updateStatistics();
+                    renderNotifications();
+                    applyCurrentFilter();
+                } catch (error) {
+                    document.getElementById('employee-notifications-list').innerHTML = `<div class="col-12 text-center text-danger">Error loading notifications</div>`;
+                }
+            }
+
+            function updateStatistics() {
+                const total = state.notifications.length;
+                const unread = state.notifications.filter(n => !n.isRead).length;
+                const read = total - unread;
+
+                const thisMonth = new Date().getMonth();
+                const thisYear = new Date().getFullYear();
+                const notificationsThisMonth = state.notifications.filter(n => {
+                    const d = new Date(n.sentAt);
+                    return d.getMonth() === thisMonth && d.getFullYear() === thisYear;
+                }).length;
+
+                const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+                setText('stat-total-employee', total);
+                setText('stat-unread-employee', unread);
+                setText('stat-read-employee', read);
+                setText('stat-this-month-employee', notificationsThisMonth);
+            }
+
+            // --- RENDERING ---
+            function renderNotifications() {
+                const container = document.getElementById('employee-notifications-list');
+                if (state.filteredNotifications.length === 0) {
+                    container.innerHTML = `<div class="col-12 text-center text-muted py-5"><i class="bi bi-bell-slash fs-1 d-block mb-3 opacity-50"></i><h5>You have no notifications</h5></div>`;
+                    return;
+                }
+
+                container.innerHTML = state.filteredNotifications.map(n => {
+                    const borderClass = !n.isRead ? 'border-warning-glass' : 'border-read-glass';
+                    const badgeClass = !n.isRead ? 'bg-warning text-dark' : 'bg-secondary bg-opacity-50';
+                    const iconClass = !n.isRead ? 'bi-envelope-fill' : 'bi-envelope-open';
+                    const iconType = getIconByType(n.title);
+
+                    return `
+                            <div class="col-md-6 col-lg-4">
+                                <div class="card card-notification h-100 ${borderClass}">
+                                    <div class="card-body d-flex flex-column">
+                                        <div class="d-flex align-items-start mb-3">
+                                            <div class="notification-icon me-3">
+                                                <i class="bi ${iconType}"></i>
+                                            </div>
+                                            <div class="flex-grow-1 overflow-hidden">
+                                                <h6 class="card-title mb-1 fw-bold text-white text-truncate" title="${n.title}">${n.title}</h6>
+                                                <div class="d-flex align-items-center">
+                                                    <span class="badge ${badgeClass} me-2"><i class="bi ${iconClass} me-1"></i>${n.isRead ? 'Read' : 'New'}</span>
+                                                    <small class="text-muted">${new Date(n.sentAt).toLocaleDateString('en-US')}</small>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <p class="card-text text-muted mb-3 small flex-grow-1" style="white-space: pre-line;">${n.message}</p>
+
+                                        <div class="mt-auto pt-3 border-top border-secondary border-opacity-25 d-flex justify-content-between align-items-center">
+                                            <small class="text-muted">
+                                                <i class="bi bi-clock me-1"></i>${new Date(n.sentAt).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
+                                            </small>
+                                            ${!n.isRead ?
+                            `<button class="btn btn-sm btn-outline-primary border-secondary border-opacity-50 text-info" onclick="EmployeeNotificationsModule.markAsRead(${n.notificationId})">
+                                                <i class="bi bi-check2-circle me-1"></i>Mark as read
+                                            </button>` :
+                            `<span class="text-success small"><i class="bi bi-check-all me-1"></i>Viewed</span>`}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                }).join('');
+            }
+
+            function getIconByType(t) {
+                t = (t || '').toLowerCase();
+                if (t.includes('clock') || t.includes('check-in') || t.includes('attendance')) return 'bi-clock';
+                if (t.includes('leave') || t.includes('request')) return 'bi-calendar-check';
+                if (t.includes('alert') || t.includes('important')) return 'bi-exclamation-triangle';
+                return 'bi-bell';
+            }
+
+            // --- FILTERS ---
+            function filterNotifications(type) {
+                state.currentFilter = type;
+                ['all', 'unread', 'read'].forEach(t => {
+                    const btn = document.getElementById(`btn-${t}`);
+                    if (t === type) btn.classList.add('active');
+                    else btn.classList.remove('active');
+                });
+                applyCurrentFilter();
+            }
+
+            function applyCurrentFilter() {
+                let res = state.notifications;
+                if (state.currentFilter === 'unread') res = res.filter(n => !n.isRead);
+                if (state.currentFilter === 'read') res = res.filter(n => n.isRead);
+
+                const txt = document.getElementById('input-search-employee').value.toLowerCase();
+                if (txt) res = res.filter(n => n.title.toLowerCase().includes(txt) || n.message.toLowerCase().includes(txt));
+
+                const sort = document.getElementById('select-sort-employee').value;
+                res.sort((a, b) => {
+                    const da = new Date(a.sentAt), db = new Date(b.sentAt);
+                    return sort === 'oldest' ? da - db : db - da;
+                });
+
+                const month = document.getElementById('select-month-employee').value;
+                if (month !== 'all') {
+                    const now = new Date();
+                    const m = month === 'this-month' ? now.getMonth() : (now.getMonth() === 0 ? 11 : now.getMonth() - 1);
+                    const y = month === 'this-month' ? now.getFullYear() : (now.getMonth() === 0 ? now.getFullYear() - 1 : now.getFullYear());
+                    res = res.filter(n => { const d = new Date(n.sentAt); return d.getMonth() === m && d.getFullYear() === y; });
+                }
+
+                state.filteredNotifications = res;
+                renderNotifications();
+            }
+
+            async function markAsRead(id) {
+                try {
+                    await apiCall(`/api/notifications/${id}/read`, { method: 'PUT' });
+                    showAlert('Marked as read', 'success');
+                    loadNotifications();
+                } catch (e) { }
+            }
+
+            async function markAllAsRead() {
+                if (!confirm('Mark all as read?')) return;
+                try {
+                    await apiCall('/api/notifications/read-all', { method: 'PUT' });
+                    showAlert('All marked as read', 'success');
+                    loadNotifications();
+                } catch (e) { }
+            }
+
+            function showAlert(msg, type) {
+                const div = document.createElement('div');
+                div.className = `alert alert-${type} position-fixed top-0 start-50 translate-middle-x mt-3 z-3`;
+                div.textContent = msg;
+                document.body.appendChild(div);
+                setTimeout(() => div.remove(), 3000);
+            }
+
+            // INIT
+            async function init() {
+                if (!document.getElementById('employee-notifications-container')) return;
+                await loadNotifications();
+
+                const inp = document.getElementById('input-search-employee');
+                if (inp) {
+                    let t;
+                    inp.addEventListener('input', () => { clearTimeout(t); t = setTimeout(applyCurrentFilter, 300); });
+                }
+                ['select-sort-employee', 'select-month-employee'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.addEventListener('change', applyCurrentFilter);
+                });
+            }
+
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+            else init();
+
+            return { init, loadNotifications, filterNotifications, markAsRead, markAllAsRead };
+        })();
+    </script>
+</body>
+</html>

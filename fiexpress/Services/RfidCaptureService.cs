@@ -1,4 +1,4 @@
-﻿using System.Collections.Concurrent;
+using System.Collections.Concurrent;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
 
@@ -55,7 +55,7 @@ namespace fiexpress.Services
 
         public void CaptureUnknownRfid(string rfidCode)
         {
-            // Notificar a todos los supervisores que están en modo captura
+            // Notify all supervisors currently in capture mode
             var activeSupervisors = new List<int>();
             foreach (var kvp in _captures)
             {
