@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Dashboard - FiExpress</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        /* ===== VISUAL STYLES (Glassmorphism Dark) ===== */
+        :root {
+            --glass-bg: rgba(16, 26, 43, 0.85);
+            --border-light: rgba(255, 255, 255, 0.1);
+            --text-muted: #bdc3c7;
+            --accent-color: #3498db;
+            --bg-body: #0f172a;
+        }
+
+        body {
+            color: white;
+            background-color: var(--bg-body);
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-entry {
+            animation: fadeInUp 0.5s ease-out forwards;
+        }
+
+        .delay-1 {
+            animation-delay: 0.1s;
+        }
+
+        .delay-2 {
+            animation-delay: 0.2s;
+        }
+
+        .delay-3 {
+            animation-delay: 0.3s;
+        }
+
+        .delay-4 {
+            animation-delay: 0.4s;
+        }
+
+        .delay-5 {
+            animation-delay: 0.5s;
+        }
+
+        /* Loading Screen */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-body);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+            opacity: 1;
+            visibility: visible;
+        }
+
+            .loading-overlay.hidden {
+                opacity: 0;
+                visibility: hidden;
+                pointer-events: none;
+            }
+
+        .loading-logo {
+            font-size: 3rem;
+            color: var(--accent-color);
+            margin-bottom: 1rem;
+            animation: pulse 2s infinite;
+        }
+
+        .loading-progress {
+            width: 300px;
+            height: 4px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .loading-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-color), #2ecc71);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            50% {
+                transform: scale(1.1);
+                opacity: 0.7;
+            }
+        }
+
+        /* Glass Cards */
+        .card {
+            background: var(--glass-bg) !important;
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-light) !important;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            border-radius: 12px;
+            color: white !important;
+            transition: transform 0.3s ease;
+        }
+
+            .card:hover {
+                transform: translateY(-2px);
+            }
+
+        .card-header {
+            background: rgba(255, 255, 255, 0.05) !important;
+            border-color: var(--border-light) !important;
+            color: white !important;
+            font-weight: 600;
+        }
+
+        /* Stats Cards */
+        .stat-card {
+            background: var(--glass-bg) !important;
+            overflow: hidden;
+        }
+
+            .stat-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+                border-color: rgba(255, 255, 255, 0.3) !important;
+            }
+
+        /* Colored Borders */
+        .border-primary-glass {
+            border-left: 4px solid #3498db !important;
+        }
+
+        .border-success-glass {
+            border-left: 4px solid #2ecc71 !important;
+        }
+
+        .border-warning-glass {
+            border-left: 4px solid #f1c40f !important;
+        }
+
+        .border-info-glass {
+            border-left: 4px solid #1abc9c !important;
+        }
+
+        .border-secondary-glass {
+            border-left: 4px solid #95a5a6 !important;
+        }
+
+        /* Avatar Profile */
+        .avatar-profile {
+            width: 90px;
+            height: 90px;
+            object-fit: cover;
+            border: 3px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 20px rgba(52, 152, 219, 0.3);
+            background-color: rgba(255,255,255,0.05);
+        }
+
+        /* Clock Entry Card */
+        .clock-entry-card {
+            background: rgba(255, 255, 255, 0.03) !important;
+            border: 1px solid var(--border-light) !important;
+            border-left: 4px solid transparent !important;
+        }
+
+        .clock-entry-in {
+            border-left-color: #198754 !important;
+        }
+
+        .clock-entry-out {
+            border-left-color: #dc3545 !important;
+        }
+
+        /* Shift Day Blocks */
+        .day-block {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.2s;
+        }
+
+            .day-block.active {
+                background: rgba(52, 152, 219, 0.2);
+                border-color: var(--accent-color);
+                color: white;
+            }
+
+            .day-block.inactive {
+                opacity: 0.4;
+            }
+
+        /* Custom Alerts */
+        .alert-glass-info {
+            background: rgba(13, 202, 240, 0.15);
+            border: 1px solid rgba(13, 202, 240, 0.3);
+            color: #0dcaf0;
+        }
+
+        .alert-glass-success {
+            background: rgba(25, 135, 84, 0.15);
+            border: 1px solid rgba(25, 135, 84, 0.3);
+            color: #198754;
+        }
+
+        .alert-glass-warning {
+            background: rgba(255, 193, 7, 0.15);
+            border: 1px solid rgba(255, 193, 7, 0.3);
+            color: #ffc107;
+        }
+
+        /* Progress Bars */
+        .progress {
+            background-color: rgba(255,255,255,0.1);
+        }
+
+        /* Action Buttons */
+        .btn-quick {
+            border: 1px solid var(--border-light);
+            color: white;
+            background: rgba(255,255,255,0.03);
+            text-align: left;
+            padding: 12px;
+            transition: all 0.2s;
+        }
+
+            .btn-quick:hover {
+                background: rgba(255,255,255,0.1);
+                transform: translateX(5px);
+            }
+
+        /* Custom Refresh Button */
+        .btn-refresh-header {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: var(--text-muted);
+            transition: all 0.3s;
+        }
+
+            .btn-refresh-header:hover {
+                background: rgba(255, 255, 255, 0.1);
+                color: white;
+                transform: rotate(180deg);
+            }
+
+        .text-muted {
+            color: #94a3b8 !important;
+        }
+
+        .content-hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .content-visible {
+            opacity: 1;
+            visibility: visible;
+            transition: opacity 0.8s ease;
+        }
+
+        /* Stats Text */
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading-overlay" class="loading-overlay">
+        <div class="loading-logo"><i class="bi bi-clock-history"></i></div>
+        <div class="text-white mb-3">Loading your dashboard...</div>
+        <div class="loading-progress">
+            <div id="loading-progress-bar" class="loading-progress-bar"></div>
+        </div>
+        <div id="loading-steps" class="small text-muted">Initializing system...</div>
+    </div>
+
+    <!-- Employee Dashboard -->
+    <div class="container-fluid py-2 content-hidden" id="employee-dashboard-container">
+
+        <!-- Header with Refresh Button -->
+        <div class="row mb-4 animate-entry">
+            <div class="col-12 d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="mb-1 text-white">
+                        <i class="bi bi-speedometer2 me-2" style="color: var(--accent-color);"></i>My Dashboard
+                    </h2>
+                    <p class="mb-0 text-muted">Summary of your activity and attendance.</p>
+                </div>
+                <button class="btn btn-refresh-header rounded-circle p-2" onclick="EmployeeDashboard.reloadDashboard()" title="Refresh data">
+                    <i class="bi bi-arrow-clockwise fs-4"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Employee Information -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card animate-delay-1">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-md-auto text-center mb-3 mb-md-0">
+                                <img id="employee-avatar" class="avatar-profile rounded-circle" alt="Avatar" src="">
+                            </div>
+                            <div class="col-md">
+                                <h4 class="mb-1 fw-bold text-white" id="employee-name">Loading...</h4>
+                                <div class="d-flex flex-wrap gap-3 text-muted small mb-2">
+                                    <span><i class="bi bi-person-badge me-1"></i><span id="employee-code">-</span></span>
+                                    <span><i class="bi bi-building me-1"></i><span id="employee-department">-</span></span>
+                                </div>
+                                <div class="d-inline-block bg-dark bg-opacity-50 rounded px-3 py-1 border border-light border-opacity-10">
+                                    <i class="bi bi-calendar3 me-2 text-info"></i><span id="current-date" class="text-light">-</span>
+                                </div>
+                            </div>
+                            <div class="col-md-auto text-end mt-3 mt-md-0">
+                                <div class="d-flex gap-2 justify-content-end">
+                                    <button class="btn btn-primary px-4 fw-bold" onclick="EmployeeDashboard.viewFullStatistics()">
+                                        <i class="bi bi-graph-up me-2"></i>View Statistics
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Current Status -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div id="status-alert" class="alert alert-glass-info d-flex align-items-center animate-delay-2 p-3 rounded-3 shadow-sm">
+                    <i class="bi bi-info-circle-fill fs-3 me-3"></i>
+                    <div>
+                        <h5 class="alert-heading mb-1 fw-bold" id="current-status-text">Loading status...</h5>
+                        <p class="mb-0 opacity-75 small" id="status-detail">Fetching current information</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Statistics -->
+        <div class="row mb-4">
+            <div class="col-md-3 mb-3">
+                <div class="card stat-card border-primary-glass h-100 animate-delay-1">
+                    <div class="card-body p-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div class="stat-label">Monthly Attendance</div>
+                            <i class="bi bi-person-check fs-4 text-primary"></i>
+                        </div>
+                        <h3 class="stat-value mb-2" id="stat-attendance">0%</h3>
+                        <div class="progress" style="height: 4px;">
+                            <div class="progress-bar bg-primary" id="attendance-bar" style="width: 0%"></div>
+                        </div>
+                        <small class="text-muted mt-2 d-block" id="stat-attendance-days">0/0 days</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card stat-card border-success-glass h-100 animate-delay-2">
+                    <div class="card-body p-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div class="stat-label">Hours Worked</div>
+                            <i class="bi bi-clock-history fs-4 text-success"></i>
+                        </div>
+                        <h3 class="stat-value mb-0 text-success" id="stat-hours-worked">0h</h3>
+                        <small class="text-muted mt-1 d-block" id="stat-minutes-worked">0 min</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card stat-card border-warning-glass h-100 animate-delay-3">
+                    <div class="card-body p-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div class="stat-label">Accumulated Delay</div>
+                            <i class="bi bi-alarm fs-4 text-warning"></i>
+                        </div>
+                        <h3 class="stat-value mb-0 text-warning" id="stat-delay">0m</h3>
+                        <small class="text-muted mt-1 d-block">This month</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card stat-card border-info-glass h-100 animate-delay-4">
+                    <div class="card-body p-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div class="stat-label">Overtime Hours</div>
+                            <i class="bi bi-plus-circle fs-4 text-info"></i>
+                        </div>
+                        <h3 class="stat-value mb-0 text-info" id="stat-overtime">0m</h3>
+                        <small class="text-muted mt-1 d-block">Additional time</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="row">
+            <!-- Left Column -->
+            <div class="col-lg-8">
+                <div class="row">
+                    <!-- Active Shift -->
+                    <div class="col-md-6 mb-4">
+                        <div class="card h-100 animate-delay-3">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h6 class="mb-0 text-white"><i class="bi bi-clock text-primary me-2"></i>My Shift</h6>
+                                <span class="badge bg-secondary" id="badge-active-shift">Inactive</span>
+                            </div>
+                            <div class="card-body d-flex align-items-center justify-content-center">
+                                <div id="active-shift-container" class="w-100">
+                                    <div class="text-center py-3">
+                                        <div class="spinner-border text-primary spinner-border-sm" role="status"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Working Days -->
+                    <div class="col-md-6 mb-4">
+                        <div class="card h-100 animate-delay-4">
+                            <div class="card-header">
+                                <h6 class="mb-0 text-white"><i class="bi bi-calendar-week text-success me-2"></i>Working Days</h6>
+                            </div>
+                            <div class="card-body">
+                                <div id="shift-days-container" class="text-center">
+                                    <div class="spinner-border spinner-border-sm text-success" role="status"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Today's Clock Entries -->
+                <div class="card mb-4 animate-delay-5">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0 text-white">
+                            <i class="bi bi-list-check text-info me-2"></i>Today's Clock Entries
+                            <span class="badge bg-primary bg-opacity-50 ms-2 rounded-pill" id="clock-entries-count">0</span>
+                        </h6>
+                        <div>
+                            <span class="text-muted small me-2" id="clock-entries-timestamp"></span>
+                        </div>
+                    </div>
+                    <div class="card-body p-3">
+                        <div id="today-clock-entries-container">
+                            <div class="text-center py-4 text-muted">Loading...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column -->
+            <div class="col-lg-4">
+                <!-- Quick Actions -->
+                <div class="card mb-4 animate-delay-3">
+                    <div class="card-header">
+                        <h6 class="mb-0 text-white"><i class="bi bi-lightning-charge text-warning me-2"></i>Actions</h6>
+                    </div>
+                    <div class="card-body p-2">
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-quick d-flex align-items-center" onclick="EmployeeDashboard.viewMyAttendance()">
+                                <div class="bg-primary bg-opacity-25 p-2 rounded me-3"><i class="bi bi-clock-history text-primary"></i></div>
+                                <div>
+                                    <div class="fw-bold">Attendance History</div>
+                                    <div class="small text-muted">View past records</div>
+                                </div>
+                            </button>
+                            <button class="btn btn-quick d-flex align-items-center" onclick="EmployeeDashboard.requestLeave()">
+                                <div class="bg-success bg-opacity-25 p-2 rounded me-3"><i class="bi bi-file-text text-success"></i></div>
+                                <div>
+                                    <div class="fw-bold">Request Leave</div>
+                                    <div class="small text-muted">Absences or vacation</div>
+                                </div>
+                            </button>
+                            <button class="btn btn-quick d-flex align-items-center" onclick="EmployeeDashboard.viewNotifications()">
+                                <div class="bg-info bg-opacity-25 p-2 rounded me-3"><i class="bi bi-bell text-info"></i></div>
+                                <div>
+                                    <div class="fw-bold">Notifications</div>
+                                    <div class="small text-muted">System messages</div>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Monthly Progress -->
+                <div class="card mb-4 animate-delay-4">
+                    <div class="card-header">
+                        <h6 class="mb-0 text-white"><i class="bi bi-graph-up text-info me-2"></i>Monthly Progress</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between mb-1">
+                                <small class="text-muted">Days elapsed</small>
+                                <small class="text-white fw-bold" id="month-progress-text">0%</small>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar bg-primary" id="month-bar" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div class="mb-2">
+                            <div class="d-flex justify-content-between mb-1">
+                                <small class="text-muted">Attendance goal</small>
+                                <small class="text-white fw-bold" id="attendance-goal-text">0%</small>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar bg-success" id="goal-bar" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div class="text-center mt-3">
+                            <small class="badge bg-dark border border-secondary border-opacity-25 text-muted fw-normal" id="remaining-days">0 days remaining</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        window.EmployeeDashboard = (function () {
+            'use strict';
+
+            const state = {
+                data: null,
+                intervals: [],
+                loadingSteps: ["Connecting...", "Fetching profile...", "Analyzing attendance...", "Calculating metrics...", "Finalizing..."]
+            };
+
+            const STORAGE_KEY = 'fiExpress_employee_dashboard_data';
+
+            // --- UI AND ERROR MANAGEMENT ---
+            function updateLoadingProgress(step, msg = null) {
+                const bar = document.getElementById('loading-progress-bar');
+                const txt = document.getElementById('loading-steps');
+                const total = state.loadingSteps.length;
+                const progress = Math.min(((step + 1) / total) * 100, 100);
+
+                if (bar) bar.style.width = `${progress}%`;
+                if (txt) {
+                    txt.textContent = msg || state.loadingSteps[step] || "Processing...";
+                    if (msg && msg.toLowerCase().includes("error")) txt.style.color = "#ef4444";
+                }
+            }
+
+            function showLoadingScreen() {
+                const overlay = document.getElementById('loading-overlay');
+                const content = document.getElementById('employee-dashboard-container');
+
+                if (overlay) {
+                    overlay.classList.remove('hidden');
+                    overlay.style.opacity = "1";
+                    overlay.style.visibility = "visible";
+                }
+                if (content) content.classList.add('content-hidden');
+                updateLoadingProgress(0);
+            }
+
+            function hideLoadingScreen() {
+                const overlay = document.getElementById('loading-overlay');
+                const content = document.getElementById('employee-dashboard-container');
+
+                updateLoadingProgress(4, "Ready!");
+
+                setTimeout(() => {
+                    if (overlay) {
+                        overlay.style.opacity = "0";
+                        overlay.classList.add('hidden');
+                        setTimeout(() => { overlay.style.visibility = "hidden"; }, 500);
+                    }
+                    if (content) {
+                        content.classList.remove('content-hidden');
+                        content.classList.add('content-visible');
+                    }
+                }, 500);
+            }
+
+            function showNotification(msg, type) {
+                const div = document.createElement('div');
+                div.className = `alert alert-${type} position-fixed top-0 start-50 translate-middle-x mt-3 z-3 shadow`;
+                div.style.minWidth = "300px";
+                div.innerHTML = `<i class="bi bi-info-circle me-2"></i>${msg}`;
+                document.body.appendChild(div);
+                setTimeout(() => div.remove(), 4000);
+            }
+
+            // --- SAFE API CALL ---
+            async function apiCall(url, options = {}) {
+                try {
+                    const res = await fetch(url, {
+                        credentials: 'include',
+                        headers: { 'Content-Type': 'application/json', ...options.headers },
+                        ...options
+                    });
+
+                    if (!res.ok) {
+                        const text = await res.text();
+                        console.error("API Error:", res.status, text);
+                        let errMsg = `Server error (${res.status})`;
+                        try {
+                            const parsed = JSON.parse(text);
+                            if (parsed && parsed.message) errMsg = parsed.message;
+                        } catch (_) { }
+                        throw new Error(errMsg);
+                    }
+                    return await res.json();
+                } catch (e) {
+                    throw e; // Propagate error for handling in caller
+                }
+            }
+
+            // --- STORAGE ---
+            function saveDataToStorage(data) {
+                try {
+                    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ ...data, timestamp: Date.now() }));
+                } catch (e) { console.warn("Storage full"); }
+            }
+
+            function loadDataFromStorage() {
+                try {
+                    const raw = sessionStorage.getItem(STORAGE_KEY);
+                    if (!raw) return null;
+                    const data = JSON.parse(raw);
+                    // Cache valid for 5 minutes
+                    if (Date.now() - data.timestamp > 300000) {
+                        sessionStorage.removeItem(STORAGE_KEY); return null;
+                    }
+                    return data;
+                } catch (e) { return null; }
+            }
+
+            // --- CORE LOGIC ---
+            async function loadDashboard(forceRefresh = false) {
+                try {
+                    // 1. Try loading from cache if not a forced refresh
+                    if (!forceRefresh) {
+                        const cached = loadDataFromStorage();
+                        if (cached) {
+                            console.log("Loading from local cache...");
+                            state.data = cached;
+                            updateFullView();
+                            hideLoadingScreen(); // Important: hide when loaded from cache
+                            return;
+                        }
+                    }
+
+                    showLoadingScreen();
+                    updateLoadingProgress(1, forceRefresh ? "Recalculating data..." : "Querying server...");
+
+                    // 2. API call
+                    // If manual refresh, append the flag to the query string
+                    const url = forceRefresh
+                        ? '/api/statistics/employee-dashboard?forceRecalculation=true'
+                        : '/api/statistics/employee-dashboard';
+
+                    const data = await apiCall(url);
+
+                    if (!data || !data.employee) {
+                        throw new Error("Incomplete data received");
+                    }
+
+                    updateLoadingProgress(3, "Processing metrics...");
+
+                    // 3. Save and render
+                    state.data = data;
+                    saveDataToStorage(data);
+
+                    // Render on next animation frame to avoid blocking UI
+                    requestAnimationFrame(() => {
+                        updateFullView();
+                        if (forceRefresh) showNotification('Dashboard updated', 'success');
+                    });
+
+                } catch (e) {
+                    console.error("Critical dashboard error:", e);
+                    showNotification(`Could not load dashboard: ${e.message}`, 'danger');
+                    updateLoadingProgress(4, "Loading error");
+                } finally {
+                    // 4. EXIT GUARANTEE: Always hide loading screen
+                    hideLoadingScreen();
+                }
+            }
+
+            // --- VISUAL RENDERING ---
+            function updateFullView() {
+                if (!state.data) return;
+                try {
+                    updateEmployeeInfo();
+                    updateCurrentStatus();
+                    updateStatistics();
+                    updateActiveShift();
+                    updateShiftDays();
+                    updateTodayClockEntries();
+                    updateMonthProgress();
+                    updateDates();
+                } catch (err) {
+                    console.error("Error rendering view:", err);
+                }
+            }
+
+            function updateEmployeeInfo() {
+                const emp = state.data.employee;
+                setText('employee-name', emp.name);
+                setText('employee-code', emp.employeeCode);
+                setText('employee-department', emp.department);
+
+                const img = document.getElementById('employee-avatar');
+                if (img) img.src = emp.photoUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(emp.name)}&size=100&background=0D6EFD&color=fff`;
+            }
+
+            function updateCurrentStatus() {
+                const status = state.data.currentStatus || 'Unknown';
+                const last = state.data.lastClockEntry;
+
+                setText('current-status-text', status);
+                setText('status-detail', last ? `Last: ${last.type} at ${last.time}` : 'No records today');
+
+                const alert = document.getElementById('status-alert');
+                if (!alert) return;
+
+                alert.className = 'alert d-flex align-items-center animate-delay-2 p-3 rounded-3 shadow-sm ';
+                const icon = alert.querySelector('i');
+
+                if (status.includes('Working')) {
+                    alert.classList.add('alert-glass-success');
+                    icon.className = 'bi bi-check-circle-fill fs-3 me-3';
+                } else if (status.includes('Out')) {
+                    alert.classList.add('alert-glass-warning');
+                    icon.className = 'bi bi-pause-circle-fill fs-3 me-3';
+                } else {
+                    alert.classList.add('alert-glass-info');
+                    icon.className = 'bi bi-info-circle-fill fs-3 me-3';
+                }
+            }
+
+            function updateStatistics() {
+                const s = state.data.monthlySummary || {};
+
+                setText('stat-attendance', (s.attendancePercentage || 0) + '%');
+                setBarWidth('attendance-bar', (s.attendancePercentage || 0));
+                setText('stat-attendance-days', `${s.daysWorked || 0}/${s.totalDays || 0} days`);
+
+                const h = Math.floor((s.totalMinutesWorked || 0) / 60);
+                const m = (s.totalMinutesWorked || 0) % 60;
+                setText('stat-hours-worked', h + 'h');
+                setText('stat-minutes-worked', m + ' min');
+
+                setText('stat-delay', (s.totalMinutesLate || 0) + 'm');
+                setText('stat-overtime', (s.totalMinutesOvertime || 0) + 'm');
+            }
+
+            function updateActiveShift() {
+                const t = state.data.activeSchedule;
+                const c = document.getElementById('active-shift-container');
+                const b = document.getElementById('badge-active-shift');
+
+                if (!c || !b) return;
+
+                if (!t) {
+                    c.innerHTML = `<div class="text-center text-muted py-3"><i class="bi bi-calendar-x fs-1 mb-2 d-block opacity-50"></i><small>No shift assigned today</small></div>`;
+                    b.textContent = 'Inactive'; b.className = 'badge bg-secondary';
+                    return;
+                }
+
+                const name = t.shiftName || t.name || 'Shift';
+                const startTime = t.startTime || '--:--';
+                const endTime = t.endTime || '--:--';
+                const tol = t.toleranceMinutes || 0;
+
+                c.innerHTML = `
+                    <div class="text-center">
+                        <h5 class="text-white mb-1">${name}</h5>
+                        <div class="fs-4 fw-bold text-primary">${startTime} - ${endTime}</div>
+                        <span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-25 mt-2">Tol: ${tol}m</span>
+                    </div>`;
+                b.textContent = 'Active'; b.className = 'badge bg-success';
+            }
+
+            function updateShiftDays() {
+                const t = state.data.activeSchedule;
+                const c = document.getElementById('shift-days-container');
+                if (!c) return;
+
+                if (!t) { c.innerHTML = '<small class="text-muted">No data</small>'; return; }
+
+                const days = [
+                    { k: 'monday', l: 'M' }, { k: 'tuesday', l: 'T' }, { k: 'wednesday', l: 'W' },
+                    { k: 'thursday', l: 'T' }, { k: 'friday', l: 'F' }, { k: 'saturday', l: 'S' }, { k: 'sunday', l: 'S' }
+                ];
+                const todayIdx = new Date().getDay() === 0 ? 6 : new Date().getDay() - 1;
+
+                // Helper to retrieve active day booleans
+                const getActive = (k) => {
+                    if (t.activeDays) return t.activeDays[k];
+                    return t[k]; // fallback
+                };
+
+                c.innerHTML = `<div class="d-flex justify-content-between">
+                    ${days.map((d, i) => {
+                    const active = getActive(d.k);
+                    const isToday = i === todayIdx;
+                    return `<div class="day-block rounded p-2 text-center ${active ? (isToday ? 'active' : '') : 'inactive'}">
+                            <div class="fw-bold small">${d.l}</div>
+                            <i class="bi ${active ? 'bi-check' : 'bi-dash'} small"></i>
+                        </div>`;
+                }).join('')}
+                </div>`;
+            }
+
+            function updateTodayClockEntries() {
+                const entries = state.data.todayClockEntries || [];
+                const c = document.getElementById('today-clock-entries-container');
+                setText('clock-entries-count', entries.length);
+
+                if (!c) return;
+
+                if (entries.length === 0) {
+                    c.innerHTML = `<div class="text-center text-muted py-3"><small>No records today</small></div>`;
+                    return;
+                }
+
+                c.innerHTML = entries.map(x => `
+                    <div class="card clock-entry-card mb-2 ${x.type === 'Check-In' ? 'clock-entry-in' : 'clock-entry-out'}">
+                        <div class="card-body py-2 px-3 d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="badge ${x.type === 'Check-In' ? 'bg-success' : 'bg-danger'} me-2">${x.type}</span>
+                                <span class="fw-bold text-white">${x.time}</span>
+                            </div>
+                        </div>
+                    </div>`).join('');
+            }
+
+            function updateMonthProgress() {
+                const now = new Date();
+                const totalDays = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+                const progress = (now.getDate() / totalDays) * 100;
+
+                setText('month-progress-text', Math.round(progress) + '%');
+                setBarWidth('month-bar', progress);
+
+                const target = state.data.monthlySummary?.attendancePercentage || 0;
+                setText('attendance-goal-text', target + '%');
+                setBarWidth('goal-bar', target);
+
+                setText('remaining-days', `${totalDays - now.getDate()} days remaining`);
+            }
+
+            function updateDates() {
+                const d = new Date();
+                const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                setText('current-date', d.toLocaleDateString('en-US', options));
+                setText('clock-entries-timestamp', d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }));
+            }
+
+            // --- DOM HELPERS ---
+            function setText(id, val) { const el = document.getElementById(id); if (el) el.textContent = val; }
+            function setBarWidth(id, pct) { const el = document.getElementById(id); if (el) el.style.width = `${pct}%`; }
+
+            // --- NAVIGATION ---
+            function navigate(view, title) {
+                if (window.loadView) window.loadView(view, title);
+                else showNotification('Navigation not implemented in this context', 'warning');
+            }
+
+            // --- AUTO-INIT ---
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => init());
+            else init();
+
+            async function init() {
+                if (!document.getElementById('employee-dashboard-container')) return;
+                // Configure auto-refresh every 5 minutes
+                state.intervals.push(setInterval(() => { if (!document.hidden) loadDashboard(false); }, 300000));
+                // Initial load
+                await loadDashboard(false);
+            }
+
+            // --- PUBLIC API ---
+            return {
+                reloadDashboard: () => loadDashboard(true),
+                viewFullStatistics: () => navigate('personal-statistics', 'My Statistics'),
+                viewMyAttendance: () => navigate('personal-attendance', 'My Attendance'),
+                requestLeave: () => navigate('employee-leave-requests', 'Leave Requests'),
+                viewNotifications: () => navigate('employee-notifications', 'Notifications')
+            };
+        })();
+    </script>
+
+</body>
+</html>

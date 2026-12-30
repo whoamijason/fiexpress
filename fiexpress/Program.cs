@@ -1,4 +1,4 @@
-﻿using fiexpress.Controllers;
+using fiexpress.Controllers;
 using fiexpress.Data;
 using fiexpress.Models;
 using fiexpress.Services;
@@ -8,26 +8,26 @@ using System.Text.Json.Serialization;
 var builder = WebApplication.CreateBuilder(args);
 
 // ========================================
-// CONFIGURACIÓN DE SERVICIOS
+// SERVICE CONFIGURATION
 // ========================================
 
-// Configurar Controllers con opciones JSON mejoradas
+// Configure Controllers with enhanced JSON serialization options
 builder.Services.AddControllers().AddJsonOptions(options =>
 {
-    // Evitar ciclos de referencia en JSON
+    // Prevent reference cycles in JSON
     options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
 
-    // JSON formateado (mejor para desarrollo)
+    // Formatted JSON (helpful for development)
     options.JsonSerializerOptions.WriteIndented = true;
 
-    // Ignorar propiedades null
+    // Omit null properties
     options.JsonSerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;
 
-    // Serializar enums como strings
+    // Serialize enums as strings
     options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
 });
 
-// ✅ Configurar CORS para permitir peticiones desde frontend
+// Configure CORS to allow requests from the frontend
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAll", policy =>
@@ -40,30 +40,30 @@ builder.Services.AddCors(options =>
             )
             .AllowAnyMethod()
             .AllowAnyHeader()
-            .AllowCredentials(); // ✅ IMPORTANTE: Permitir cookies/credenciales
+            .AllowCredentials(); // Allow cookies/credentials
     });
 });
 
-// Configurar DbContext con SQL Server
+// Configure DbContext with SQL Server
 builder.Services.AddDbContext<MyDbContext>(options =>
 {
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("DefaultConnection"),
         sqlOptions =>
         {
-            // Reintentar conexión en caso de fallo
+            // Retry connection on transient failures
             sqlOptions.EnableRetryOnFailure(
                 maxRetryCount: 5,
                 maxRetryDelay: TimeSpan.FromSeconds(30),
                 errorNumbersToAdd: null
             );
 
-            // Timeout para comandos largos
+            // Timeout for long-running commands
             sqlOptions.CommandTimeout(60);
         }
     );
 
-    // Solo en desarrollo: Logs detallados de SQL
+    // Development only: detailed SQL logging
     if (builder.Environment.IsDevelopment())
     {
         options.EnableSensitiveDataLogging();
@@ -71,11 +71,12 @@ builder.Services.AddDbContext<MyDbContext>(options =>
     }
 });
 
-builder.Services.AddScoped<IEstadisticasService, EstadisticasService>();
-// ✅ CORREGIDO: Agregar cache distribuido ANTES de sesiones
+builder.Services.AddScoped<IStatisticsService, StatisticsService>();
+
+// Add distributed memory cache BEFORE sessions
 builder.Services.AddDistributedMemoryCache();
 
-// ✅ Configurar sesiones para autenticación
+// Configure sessions for authentication
 builder.Services.AddSession(options =>
 {
     options.IdleTimeout = TimeSpan.FromHours(2);
@@ -84,7 +85,7 @@ builder.Services.AddSession(options =>
     options.Cookie.SameSite = SameSiteMode.Strict;
 });
 
-// ✅ Configurar autenticación con cookies
+// Configure cookie authentication
 builder.Services.AddAuthentication("CookieAuth")
     .AddCookie("CookieAuth", options =>
     {
@@ -107,7 +108,7 @@ builder.Services.AddSwaggerGen(options =>
     {
         Title = "FiExpress API",
         Version = "v1",
-        Description = "API para Sistema de Fichajes de Empleados",
+        Description = "Employee Attendance and Time Tracking System API",
         Contact = new Microsoft.OpenApi.Models.OpenApiContact
         {
             Name = "FiExpress Team"
@@ -115,33 +116,23 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 
-//AGREGANDO SERVICIOS
-//SERVICIO PARA EMPLEADO
-builder.Services.AddScoped<EmpleadosController>(); 
+// Register application services
+builder.Services.AddScoped<EmployeesController>();
 
-//Servicio para captura RFID
+// RFID capture service
 builder.Services.AddSingleton<IRfidCaptureService, RfidCaptureService>();
 builder.Services.AddHttpContextAccessor();
 
-//SERVICIO PARA MANDAR MENSAJES DE TELEGRAM
-
+// Telegram notification service
 builder.Services.Configure<TelegramSettings>(
     builder.Configuration.GetSection("TelegramSettings"));
 
-// 2. HttpClient para Telegram
 builder.Services.AddHttpClient<ITelegramService, TelegramService>();
-
-// 3. Registro del servicio
 builder.Services.AddScoped<ITelegramService, TelegramService>();
-
-
-
-
 
 var app = builder.Build();
 
-
-// ✅ Inyectar HttpContextAccessor en el servicio RFID
+// Inject HttpContextAccessor into the RFID capture service
 using (var scope = app.Services.CreateScope())
 {
     var captureService = scope.ServiceProvider.GetRequiredService<IRfidCaptureService>();
@@ -153,16 +144,14 @@ using (var scope = app.Services.CreateScope())
 // MIDDLEWARE PIPELINE
 // ========================================
 
-// ✅ IMPORTANTE: CORS debe ir PRIMERO
+// CORS must run FIRST
 app.UseCors("AllowAll");
 
-// Servir archivos estáticos (HTML, CSS, JS, imágenes)
+// Serve static files (HTML, CSS, JS, images)
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
-
-
-// Swagger solo en desarrollo
+// Enable Swagger in development only
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -173,23 +162,19 @@ if (app.Environment.IsDevelopment())
     });
 }
 
-
 if (!app.Environment.IsDevelopment())
 {
     app.UseHttpsRedirection();
 }
-// IMPORTANTE: Orden correcto del middleware
 
-//app.UseHttpsRedirection();
-
-// Sesiones (debe ir ANTES de Authentication)
+// Sessions (must run BEFORE Authentication)
 app.UseSession();
 
-// Autenticación y Autorización
+// Authentication and Authorization
 app.UseAuthentication();
 app.UseAuthorization();
 
-// Middleware personalizado para logging de requests
+// Custom request logging middleware
 app.Use(async (context, next) =>
 {
     var logger = context.RequestServices.GetRequiredService<ILogger<Program>>();
@@ -200,10 +185,10 @@ app.Use(async (context, next) =>
     logger.LogInformation($"Response: {context.Response.StatusCode}");
 });
 
-// Mapear controladores
+// Map controllers
 app.MapControllers();
 
-// Endpoint de salud
+// Health check endpoint
 app.MapGet("/health", async (MyDbContext db) =>
 {
     try
@@ -226,10 +211,10 @@ app.MapGet("/health", async (MyDbContext db) =>
     }
 }).WithTags("Health");
 
-// Fallback para SPA (Single Page Application)
+// SPA fallback
 app.MapFallbackToFile("index.html");
 
-// ✅ CORREGIDO: Verificar conexión a BD al iniciar
+// Verify database connection on startup
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
@@ -242,28 +227,25 @@ using (var scope = app.Services.CreateScope())
 
         if (canConnect)
         {
-            logger.LogInformation("✅ Conexión a base de datos exitosa");
+            logger.LogInformation("Database connection successful");
 
-            // Información de las tablas
-            var empleados = await context.Empleados.CountAsync();
-            var departamentos = await context.Departamentos.CountAsync();
+            // Summary table counts
+            var employeeCount = await context.Employees.CountAsync();
+            var departmentCount = await context.Departments.CountAsync();
 
-            logger.LogInformation($"📊 Base de datos: {empleados} empleados, {departamentos} departamentos");
+            logger.LogInformation($"Database summary: {employeeCount} employees, {departmentCount} departments");
         }
         else
         {
-            logger.LogError("❌ No se pudo conectar a la base de datos");
+            logger.LogError("Could not connect to the database");
         }
     }
     catch (Exception ex)
     {
-        logger.LogError(ex, "❌ Error al verificar la conexión a la base de datos");
+        logger.LogError(ex, "Error verifying database connection");
     }
 
-    // ✅ CORREGIDO: logger ahora está dentro del scope
-    logger.LogInformation("🚀 FiExpress API iniciada correctamente");
+    logger.LogInformation("FiExpress API started successfully");
 }
-
-
 
 app.Run();

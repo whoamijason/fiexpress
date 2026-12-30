@@ -1,13 +1,12 @@
-﻿using fiexpress.Services;
+using fiexpress.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Logging;
 
 namespace fiexpress.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    [AllowAnonymous] // El ESP32 necesita acceso sin autenticación
+    [AllowAnonymous] // ESP32 device requires unauthenticated access
     public class TelegramNotificationsController : ControllerBase
     {
         private readonly ITelegramService _telegramService;
@@ -19,116 +18,116 @@ namespace fiexpress.Controllers
             _logger = logger;
         }
 
-        // POST: api/telegramnotifications/fichaje-invalido
-        [HttpPost("fichaje-invalido")]
-        public async Task<IActionResult> NotificarFichajeInvalido([FromBody] NotificacionFichajeRequest request)
+        // POST: api/telegramnotifications/clock-event
+        [HttpPost("clock-event")]
+        public async Task<IActionResult> NotifyClockEvent([FromBody] ClockNotificationRequest request)
         {
             try
             {
-                _logger.LogInformation($"🚨 NOTIFICACIÓN TELEGRAM SOLICITADA DIRECTAMENTE");
-                _logger.LogInformation($"📋 RFID: {request.CodigoRFID}, IP: {request.IP}, Tipo: {request.Tipo}");
+                _logger.LogInformation("Direct Telegram notification requested");
+                _logger.LogInformation($"RFID: {request.RfidCode}, IP: {request.IP}, Type: {request.Type}");
 
-                string mensaje = "";
+                string message;
 
-                switch (request.Tipo.ToUpper())
+                switch (request.Type.ToUpperInvariant())
                 {
-                    case "INVALIDO":
-                        mensaje = $" *ALERTA DE SEGURIDAD - FICHAJE INVÁLIDO* \n\n" +
-                                 $"*Intento de fichaje no autorizado detectado*\n\n" +
-                                 $" *RFID:* `{request.CodigoRFID}`\n" +
-                                 $" *IP Dispositivo:* `{request.IP}`\n" +
-                                 $" *Origen:* `ESP32 Físico`\n" +
-                                 $" *Hora:* `{DateTime.Now:dd/MM/yyyy HH:mm:ss}`\n\n" +
-                                 $" *Revisar sistema inmediatamente*";
+                    case "INVALID":
+                        message = $" *SECURITY ALERT - INVALID CLOCK-IN* \n\n" +
+                                  $"*Unauthorized clock-in attempt detected*\n\n" +
+                                  $" *RFID:* `{request.RfidCode}`\n" +
+                                  $" *Device IP:* `{request.IP}`\n" +
+                                  $" *Source:* `Physical ESP32`\n" +
+                                  $" *Time:* `{DateTime.Now:yyyy-MM-dd HH:mm:ss}`\n\n" +
+                                  $" *Review the system immediately*";
                         break;
 
-                    case "VALIDO":
-                        mensaje = $" *FICHAJE REGISTRADO EXITOSAMENTE* \n\n" +
-                                 $"*Fichaje válido procesado*\n\n" +
-                                 $" *RFID:* `{request.CodigoRFID}`\n" +
-                                 $" *Empleado:* `{request.NombreEmpleado ?? "No especificado"}`\n" +
-                                 $" *IP Dispositivo:* `{request.IP}`\n" +
-                                 $" *Origen:* `ESP32 Físico`\n" +
-                                 $" *Hora:* `{DateTime.Now:dd/MM/yyyy HH:mm:ss}`\n\n" +
-                                 $" *Fichaje procesado correctamente*";
+                    case "VALID":
+                        message = $" *CLOCK-IN RECORDED SUCCESSFULLY* \n\n" +
+                                  $"*Valid clock event processed*\n\n" +
+                                  $" *RFID:* `{request.RfidCode}`\n" +
+                                  $" *Employee:* `{request.EmployeeName ?? "Unspecified"}`\n" +
+                                  $" *Device IP:* `{request.IP}`\n" +
+                                  $" *Source:* `Physical ESP32`\n" +
+                                  $" *Time:* `{DateTime.Now:yyyy-MM-dd HH:mm:ss}`\n\n" +
+                                  $" *Attendance processed successfully*";
                         break;
 
                     case "ERROR":
-                        mensaje = $" *ERROR EN FICHAJE* \n\n" +
-                                 $"*Error al procesar fichaje*\n\n" +
-                                 $" *RFID:* `{request.CodigoRFID}`\n" +
-                                 $" *IP Dispositivo:* `{request.IP}`\n" +
-                                 $" *Origen:* `ESP32 Físico`\n" +
-                                 $" *Hora:* `{DateTime.Now:dd/MM/yyyy HH:mm:ss}`\n\n" +
-                                 $" *Revisar conexión con el servidor*";
+                        message = $" *CLOCK-IN ERROR* \n\n" +
+                                  $"*Error processing clock event*\n\n" +
+                                  $" *RFID:* `{request.RfidCode}`\n" +
+                                  $" *Device IP:* `{request.IP}`\n" +
+                                  $" *Source:* `Physical ESP32`\n" +
+                                  $" *Time:* `{DateTime.Now:yyyy-MM-dd HH:mm:ss}`\n\n" +
+                                  $" *Check server connection*";
                         break;
 
                     default:
-                        return BadRequest(new { mensaje = "Tipo de notificación no válido" });
+                        return BadRequest(new { message = "Invalid notification type" });
                 }
 
-                var resultado = await _telegramService.SendToAdminsAsync(mensaje);
+                var sent = await _telegramService.SendToAdminsAsync(message);
 
-                _logger.LogInformation($"📤 Notificación Telegram enviada: {resultado}");
+                _logger.LogInformation($"Telegram notification sent: {sent}");
 
                 return Ok(new
                 {
-                    mensaje = "Notificación enviada",
-                    enviado = resultado,
+                    message = "Notification sent",
+                    sent,
                     timestamp = DateTime.Now
                 });
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "💥 Error en notificación Telegram directa");
-                return StatusCode(500, new { mensaje = "Error al enviar notificación", error = ex.Message });
+                _logger.LogError(ex, "Error sending direct Telegram notification");
+                return StatusCode(500, new { message = "Error sending notification", error = ex.Message });
             }
         }
 
         // POST: api/telegramnotifications/test
         [HttpPost("test")]
-        public async Task<IActionResult> TestNotificacion([FromBody] TestNotificacionRequest request)
+        public async Task<IActionResult> TestNotification([FromBody] TestNotificationRequest request)
         {
             try
             {
-                _logger.LogInformation($" TEST NOTIFICACIÓN DIRECTA: {request.Mensaje}");
+                _logger.LogInformation($"Direct test notification: {request.Message}");
 
-                var mensaje = $" *TEST NOTIFICACIÓN DIRECTA* \n\n" +
-                             $"*Mensaje de prueba desde ESP32*\n\n" +
-                             $" *Test:* `{request.Mensaje}`\n" +
-                             $" *IP:* `{request.IP ?? "No especificada"}`\n" +
-                             $" *Hora:* `{DateTime.Now:dd/MM/yyyy HH:mm:ss}`\n\n" +
-                             $" *Conexión Telegram funcionando correctamente*";
+                var message = $" *DIRECT NOTIFICATION TEST* \n\n" +
+                              $"*Test message from ESP32*\n\n" +
+                              $" *Test:* `{request.Message}`\n" +
+                              $" *IP:* `{request.IP ?? "Not specified"}`\n" +
+                              $" *Time:* `{DateTime.Now:yyyy-MM-dd HH:mm:ss}`\n\n" +
+                              $" *Telegram connection working properly*";
 
-                var resultado = await _telegramService.SendToAdminsAsync(mensaje);
+                var sent = await _telegramService.SendToAdminsAsync(message);
 
                 return Ok(new
                 {
-                    mensaje = "Test de notificación completado",
-                    enviado = resultado,
+                    message = "Test notification completed",
+                    sent,
                     timestamp = DateTime.Now
                 });
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "💥 Error en test de notificación");
-                return StatusCode(500, new { mensaje = "Error en test", error = ex.Message });
+                _logger.LogError(ex, "Error in test notification");
+                return StatusCode(500, new { message = "Error in test", error = ex.Message });
             }
         }
     }
 
-    // DTOs para las notificaciones
-    public class NotificacionFichajeRequest
+    // DTOs for Telegram notifications
+    public class ClockNotificationRequest
     {
-        public string CodigoRFID { get; set; }
+        public string RfidCode { get; set; }
         public string IP { get; set; }
-        public string Tipo { get; set; } // "INVALIDO", "VALIDO", "ERROR"
-        public string NombreEmpleado { get; set; } = string.Empty;
+        public string Type { get; set; } // "INVALID", "VALID", "ERROR"
+        public string EmployeeName { get; set; } = string.Empty;
     }
 
-    public class TestNotificacionRequest
+    public class TestNotificationRequest
     {
-        public string Mensaje { get; set; }
+        public string Message { get; set; }
         public string IP { get; set; }
     }
 }

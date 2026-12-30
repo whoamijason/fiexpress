@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Management - Attendance System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        /* ===== VISUAL STYLES (Consistent Dark Glassmorphism) ===== */
+        :root {
+            --glass-bg: rgba(16, 26, 43, 0.85);
+            --border-light: rgba(255, 255, 255, 0.1);
+            --text-muted: #bdc3c7;
+            --accent-color: #3498db;
+        }
+
+        body {
+            color: white;
+            background-color: #0f172a;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-entry {
+            animation: fadeInUp 0.5s ease-out forwards;
+        }
+
+        .delay-1 {
+            animation-delay: 0.1s;
+        }
+
+        .delay-2 {
+            animation-delay: 0.2s;
+        }
+
+        .delay-3 {
+            animation-delay: 0.3s;
+        }
+
+        /* Panels and Cards */
+        .glass-panel, .card {
+            background: var(--glass-bg) !important;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--border-light) !important;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            border-radius: 12px;
+            color: white !important;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        /* Stats Cards (Solid Dashboard Style) */
+        .stat-card {
+            background: var(--glass-bg) !important;
+            overflow: hidden;
+        }
+
+            .stat-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+                border-color: rgba(255, 255, 255, 0.3) !important;
+            }
+
+        /* Statistics Borders */
+        .border-primary-glass {
+            border-left: 4px solid #3498db !important;
+        }
+
+        .border-success-glass {
+            border-left: 4px solid #2ecc71 !important;
+        }
+
+        .border-warning-glass {
+            border-left: 4px solid #f1c40f !important;
+        }
+
+        .border-danger-glass {
+            border-left: 4px solid #e74c3c !important;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Dark Inputs and Selects */
+        .form-control, .input-group-text {
+            background-color: rgba(255, 255, 255, 0.05) !important;
+            border: 1px solid var(--border-light) !important;
+            color: white !important;
+            backdrop-filter: blur(5px);
+        }
+
+            .form-control:focus {
+                background-color: rgba(255, 255, 255, 0.1) !important;
+                border-color: var(--accent-color) !important;
+                box-shadow: 0 0 0 0.25rem rgba(52, 152, 219, 0.25) !important;
+            }
+
+            .form-control::placeholder {
+                color: rgba(255,255,255,0.4);
+            }
+
+        /* Select Fix */
+        .form-select {
+            background-color: rgba(16, 26, 43, 0.95) !important;
+            border: 1px solid var(--border-light) !important;
+            color: white !important;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23ffffff' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e") !important;
+        }
+
+            .form-select option {
+                background-color: #1e293b !important;
+                color: white !important;
+                padding: 10px;
+            }
+
+        /* Glass Table */
+        .table-glass {
+            color: #ecf0f1;
+            margin-bottom: 0;
+            vertical-align: middle;
+        }
+
+            .table-glass thead th {
+                background: rgba(0, 0, 0, 0.3) !important;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+                color: var(--accent-color);
+                text-transform: uppercase;
+                font-size: 0.75rem;
+                letter-spacing: 1px;
+                padding: 1rem;
+                border-top: none;
+            }
+
+            .table-glass tbody td {
+                border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+                padding: 1rem;
+                background: transparent !important;
+                color: #ecf0f1;
+            }
+
+            .table-glass tbody tr:hover td {
+                background: rgba(255, 255, 255, 0.05) !important;
+            }
+
+        /* Avatar */
+        .avatar-table {
+            width: 40px;
+            height: 40px;
+            object-fit: cover;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 5px rgba(0,0,0,0.3);
+        }
+
+        .text-muted {
+            color: #94a3b8 !important;
+        }
+
+        /* Badges */
+        .badge-glass {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.1);
+            backdrop-filter: blur(4px);
+            font-weight: normal;
+        }
+
+        .time-badge {
+            font-family: 'Courier New', monospace;
+            letter-spacing: 1px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <!-- Attendance Management View -->
+    <div class="container-fluid py-2" id="attendance-container">
+
+        <!-- Header -->
+        <div class="row mb-4 animate-entry">
+            <div class="col-12">
+                <h2 class="mb-1 text-white">
+                    <i class="bi bi-clock-history me-2" style="color: var(--accent-color);"></i>Attendance Management
+                </h2>
+                <p class="mb-0 text-muted">Real-time view of all system clock entries.</p>
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="row mb-4 animate-entry delay-1">
+            <div class="col-md-3 mb-3">
+                <div class="card stat-card border-primary-glass h-100">
+                    <div class="card-body p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="stat-label mb-1">Total</div>
+                                <div class="stat-value" id="stat-total">0</div>
+                            </div>
+                            <i class="bi bi-clock-history fs-1 text-primary opacity-50"></i>
+                        </div>
+                        <small class="text-muted" id="filter-info">Today</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card stat-card border-success-glass h-100">
+                    <div class="card-body p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="stat-label mb-1">Check-Ins</div>
+                                <div class="stat-value text-success" id="stat-check-ins">0</div>
+                            </div>
+                            <i class="bi bi-box-arrow-in-right fs-1 text-success opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card stat-card border-danger-glass h-100">
+                    <div class="card-body p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="stat-label mb-1">Check-Outs</div>
+                                <div class="stat-value text-danger" id="stat-check-outs">0</div>
+                            </div>
+                            <i class="bi bi-box-arrow-right fs-1 text-danger opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card stat-card border-warning-glass h-100">
+                    <div class="card-body p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="stat-label mb-1">Difference</div>
+                                <div class="stat-value text-warning" id="stat-difference">0</div>
+                            </div>
+                            <i class="bi bi-arrow-left-right fs-1 text-warning opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters and Actions -->
+        <div class="card mb-4 animate-entry delay-2">
+            <div class="card-body p-3">
+                <div class="row g-3 align-items-center">
+                    <div class="col-md-3">
+                        <div class="input-group">
+                            <span class="input-group-text border-end-0"><i class="bi bi-calendar text-muted"></i></span>
+                            <input type="date" class="form-control border-start-0 ps-0" id="filter-date">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="input-group">
+                            <span class="input-group-text border-end-0"><i class="bi bi-search text-muted"></i></span>
+                            <input type="text" class="form-control border-start-0 ps-0" id="filter-search" placeholder="Search employee, code...">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-select" id="filter-type">
+                            <option value="">All types</option>
+                            <option value="Check-In">Check-In</option>
+                            <option value="Check-Out">Check-Out</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 text-end">
+                        <div class="btn-group w-100 shadow-sm">
+                            <button class="btn btn-primary fw-bold" onclick="AttendanceModule.loadAttendance()">
+                                <i class="bi bi-filter me-1"></i> Filter
+                            </button>
+                            <button class="btn btn-outline-light fw-bold" onclick="AttendanceModule.clearFilters()">
+                                <i class="bi bi-arrow-clockwise me-1"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Table Header and Status -->
+        <div class="d-flex justify-content-between align-items-center mb-3 animate-entry delay-3">
+            <h6 class="mb-0 text-white">
+                <i class="bi bi-list-ul text-info me-2"></i>Recent Records
+                <span class="badge bg-primary ms-2 rounded-pill" id="attendance-count">0</span>
+            </h6>
+            <span class="text-muted small" id="last-updated">
+                <i class="bi bi-arrow-clockwise me-1"></i>Updating...
+            </span>
+        </div>
+
+        <!-- Attendance Table -->
+        <div class="card animate-entry delay-3">
+            <div class="card-body p-0">
+                <div class="table-responsive rounded-3">
+                    <table class="table table-glass table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Type</th>
+                                <th>IP / Device</th>
+                                <th>Observations</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendance-table">
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-5">
+                                    <div class="spinner-border spinner-border-sm text-primary me-2" role="status"></div>
+                                    Loading clock entries...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // ATTENDANCE MODULE - Logic Preserved
+        window.AttendanceModule = (function () {
+            'use strict';
+
+            const state = {
+                entries: [],
+                employees: [],
+                filteredEntries: [],
+                refreshInterval: null
+            };
+
+            async function apiCall(url, options = {}) {
+                try {
+                    const response = await fetch(url, { credentials: 'include', headers: { 'Content-Type': 'application/json', ...options.headers }, ...options });
+                    if (!response.ok) throw new Error(`Error ${response.status}: ${response.statusText}`);
+                    return await response.json();
+                } catch (error) {
+                    console.error('API Error:', error);
+                    showAlert(`Error: ${error.message}`, 'danger');
+                    throw error;
+                }
+            }
+
+            async function init() {
+                if (!document.getElementById('attendance-container')) return;
+
+                const today = new Date();
+                const localDate = formatDateForInput(today);
+                document.getElementById('filter-date').value = localDate;
+
+                await Promise.all([loadEmployees(), loadAttendance()]);
+
+                document.getElementById('filter-search').addEventListener('input', applyFilters);
+
+                state.refreshInterval = setInterval(() => {
+                    if (!document.hidden) loadAttendance();
+                }, 30000);
+            }
+
+            function formatDateForInput(date) {
+                const adjustedDate = new Date(date.getTime() - (date.getTimezoneOffset() * 60000));
+                return adjustedDate.toISOString().split('T')[0];
+            }
+
+            async function loadEmployees() {
+                try { state.employees = await apiCall('/api/employees?includeInactive=false'); }
+                catch (error) { console.error('Error loading employees', error); }
+            }
+
+            async function loadAttendance() {
+                try {
+                    const params = new URLSearchParams();
+                    const date = document.getElementById('filter-date').value;
+                    const type = document.getElementById('filter-type').value;
+
+                    if (date) params.append('date', date);
+                    if (type) params.append('type', type);
+
+                    const url = `/api/attendance?${params.toString()}`;
+                    state.entries = await apiCall(url);
+                    applyFilters();
+                    updateStatistics();
+                    updateTimestamp();
+                } catch (error) {
+                    document.getElementById('attendance-table').innerHTML = `<tr><td colspan="6" class="text-center text-danger py-4">Error loading records</td></tr>`;
+                }
+            }
+
+            function applyFilters() {
+                const searchText = document.getElementById('filter-search').value.toLowerCase().trim();
+
+                if (searchText) {
+                    state.filteredEntries = state.entries.filter(entry => {
+                        const employee = state.employees.find(e => e.name === entry.employee);
+                        return (
+                            (entry.employee || '').toLowerCase().includes(searchText) ||
+                            (employee?.employeeCode || '').toLowerCase().includes(searchText) ||
+                            (employee?.department || '').toLowerCase().includes(searchText)
+                        );
+                    });
+                } else {
+                    state.filteredEntries = [...state.entries];
+                }
+
+                renderAttendance();
+                updateStatistics();
+            }
+
+            function updateStatistics() {
+                const entries = state.filteredEntries;
+                const total = entries.length;
+                const checkIns = entries.filter(e => e.type === 'Check-In').length;
+                const checkOuts = entries.filter(e => e.type === 'Check-Out').length;
+                const difference = checkIns - checkOuts;
+
+                const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+                setText('stat-total', total);
+                setText('stat-check-ins', checkIns);
+                setText('stat-check-outs', checkOuts);
+                setText('stat-difference', difference);
+
+                // Filter info summary
+                let info = "Today";
+                const date = document.getElementById('filter-date').value;
+                if (date) {
+                    // Split "2025-12-05" into parts to construct a local Date object:
+                    // new Date(year, month (0-indexed), day)
+                    const [year, month, day] = date.split('-');
+                    const dateObj = new Date(year, month - 1, day);
+
+                    const today = new Date();
+                    // Compare date strings to avoid time-of-day issues
+                    if (dateObj.toDateString() !== today.toDateString()) {
+                        info = dateObj.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+                    }
+                }
+                const type = document.getElementById('filter-type').value;
+                if (type) info += ` • ${type}`;
+                const txt = document.getElementById('filter-search').value;
+                if (txt) info += ` • "${txt}"`;
+
+                document.getElementById('filter-info').textContent = info;
+            }
+
+            function renderAttendance() {
+                const tbody = document.getElementById('attendance-table');
+                const counter = document.getElementById('attendance-count');
+                counter.textContent = state.filteredEntries.length;
+
+                if (state.filteredEntries.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-5">No clock entries found</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = state.filteredEntries.map(entry => {
+                    const employee = state.employees.find(e => e.name === entry.employee);
+                    const photoUrl = employee?.photoUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(entry.employee)}&size=100&background=random&color=fff`;
+                    const typeClass = entry.type === 'Check-In' ? 'bg-success' : 'bg-danger';
+                    const typeIcon = entry.type === 'Check-In' ? 'bi-box-arrow-in-right' : 'bi-box-arrow-right';
+
+                    return `
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <img src="${photoUrl}" class="avatar-table rounded-circle me-3" onerror="this.src='https://ui-avatars.com/api/?name=NA&background=random'">
+                                        <div>
+                                            <div class="fw-bold text-white">${entry.employee || 'N/A'}</div>
+                                            <small class="text-muted">${employee?.employeeCode || ''}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>${formatDateFromDB(entry.date)}</td>
+                                <td><strong class="time-badge text-info">${entry.time || 'N/A'}</strong></td>
+                                <td>
+                                    <span class="badge ${typeClass} bg-opacity-75">
+                                        <i class="bi ${typeIcon} me-1"></i>${entry.type}
+                                    </span>
+                                </td>
+                                <td><small class="text-muted font-monospace">${entry.ip || 'Local'}</small></td>
+                                <td><small class="text-muted text-truncate d-block" style="max-width: 150px;">${entry.observation || '—'}</small></td>
+                            </tr>
+                        `;
+                }).join('');
+            }
+
+            function formatDateFromDB(dateStr) {
+                if (!dateStr) return 'N/A';
+                const parts = dateStr.split('-');
+                if (parts.length === 3) return `${parts[2]}/${parts[1]}/${parts[0]}`;
+                return dateStr;
+            }
+
+            function updateTimestamp() {
+                const now = new Date();
+                document.getElementById('last-updated').innerHTML = `<i class="bi bi-arrow-clockwise me-1"></i>Updated: ${now.toLocaleTimeString('en-US')}`;
+            }
+
+            function clearFilters() {
+                const today = new Date();
+                document.getElementById('filter-date').value = formatDateForInput(today);
+                document.getElementById('filter-search').value = '';
+                document.getElementById('filter-type').value = '';
+                loadAttendance();
+            }
+
+            function showAlert(msg, type) {
+                const div = document.createElement('div');
+                div.className = `alert alert-${type} position-fixed top-0 start-50 translate-middle-x mt-3 z-3 shadow`;
+                div.innerHTML = `<i class="bi bi-info-circle me-2"></i>${msg}`;
+                document.body.appendChild(div);
+                setTimeout(() => div.remove(), 3000);
+            }
+
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+            else init();
+
+            return { init, loadAttendance, clearFilters };
+        })();
+    </script>
+</body>
+</html>

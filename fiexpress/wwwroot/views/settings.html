@@ -1,0 +1,697 @@
+<style>
+    /* ===== VISUAL STYLES (Dark Glassmorphism) ===== */
+    /* Shared styling across schedules and dashboard views for visual consistency */
+
+    /* Main Glass Container */
+    .glass-panel, .card {
+        background: var(--glass-bg, rgba(16, 26, 43, 0.85)) !important;
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        border-radius: 12px;
+        color: white !important;
+    }
+
+    /* Card Headers */
+    .card-header {
+        background: rgba(255, 255, 255, 0.05) !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+    }
+
+    /* Custom Tabs */
+    .nav-tabs {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+        .nav-tabs .nav-link {
+            color: #bdc3c7;
+            border: 1px solid transparent;
+            border-radius: 6px 6px 0 0;
+            transition: all 0.3s ease;
+        }
+
+            .nav-tabs .nav-link:hover {
+                color: white;
+                background: rgba(255, 255, 255, 0.05);
+                border-color: rgba(255, 255, 255, 0.1);
+            }
+
+            .nav-tabs .nav-link.active {
+                color: white !important;
+                background: rgba(52, 152, 219, 0.15) !important;
+                border-color: rgba(255, 255, 255, 0.1) rgba(255, 255, 255, 0.1) transparent !important;
+                font-weight: 600;
+            }
+
+    /* Glass Tables */
+    .table-glass {
+        color: #ecf0f1;
+        margin-bottom: 0;
+        vertical-align: middle;
+    }
+
+        .table-glass thead th {
+            background: rgba(0, 0, 0, 0.3) !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--accent-color, #3498db);
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+            padding: 1rem;
+            border-top: none;
+        }
+
+        .table-glass tbody td {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 1rem;
+            background: transparent !important; /* Important to avoid white cell background */
+            color: #ecf0f1;
+        }
+
+        .table-glass tbody tr:hover td {
+            background: rgba(255, 255, 255, 0.05) !important;
+        }
+
+    /* Inputs and Forms (Modals) */
+    .form-control, .form-select {
+        background-color: rgba(255, 255, 255, 0.05) !important;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        color: white !important;
+    }
+
+        .form-control:focus, .form-select:focus {
+            background-color: rgba(255, 255, 255, 0.1) !important;
+            border-color: var(--accent-color, #3498db) !important;
+            box-shadow: 0 0 0 0.25rem rgba(52, 152, 219, 0.25) !important;
+        }
+
+    .form-label {
+        color: #ecf0f1;
+        font-size: 0.9rem;
+    }
+
+    /* Modals */
+    .modal-content {
+        background: rgba(16, 26, 43, 0.95) !important;
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .modal-header, .modal-footer {
+        border-color: rgba(255, 255, 255, 0.1) !important;
+    }
+
+    .btn-close {
+        filter: invert(1) grayscale(100%);
+    }
+
+    /* Buttons and Badges */
+    .btn-primary {
+        background-color: #3498db;
+        border-color: #3498db;
+    }
+
+    .text-muted {
+        color: #95a5a6 !important;
+    }
+
+    /* Utility for inactive rows in tables */
+    .row-inactive td {
+        opacity: 0.6;
+        background: rgba(0,0,0,0.2) !important;
+    }
+</style>
+
+<div class="container-fluid py-2">
+    <div class="row mb-4 animate__animated animate__fadeIn">
+        <div class="col-12">
+            <h2 class="mb-1 text-white">
+                <i class="bi bi-gear me-2" style="color: var(--accent-color);"></i>System Settings
+            </h2>
+            <p class="mb-0" style="color: #bdc3c7;">Manage system roles, shifts, and departments.</p>
+        </div>
+    </div>
+
+    <div class="card shadow-lg">
+        <div class="card-header">
+            <ul class="nav nav-tabs card-header-tabs" id="settingsTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="roles-tab" data-bs-toggle="tab"
+                            data-bs-target="#roles" type="button" role="tab">
+                        <i class="bi bi-person-badge me-2"></i>Roles
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="shifts-tab" data-bs-toggle="tab"
+                            data-bs-target="#shifts" type="button" role="tab">
+                        <i class="bi bi-clock me-2"></i>Shifts
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="departments-tab" data-bs-toggle="tab"
+                            data-bs-target="#departments" type="button" role="tab">
+                        <i class="bi bi-building me-2"></i>Departments
+                    </button>
+                </li>
+            </ul>
+        </div>
+
+        <div class="card-body p-4">
+            <div class="tab-content" id="settingsTabsContent">
+
+                <div class="tab-pane fade show active" id="roles" role="tabpanel">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="mb-0 text-white">
+                            <i class="bi bi-person-badge text-primary me-2"></i>Roles Management
+                        </h5>
+                        <button class="btn btn-primary" onclick="SettingsModule.openRoleModal()">
+                            <i class="bi bi-plus-lg me-1"></i>New Role
+                        </button>
+                    </div>
+
+                    <div class="table-responsive rounded border border-secondary border-opacity-25">
+                        <table class="table table-glass">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Description</th>
+                                    <th>Status</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="roles-table">
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-5">
+                                        <div class="spinner-border text-primary spinner-border-sm me-2" role="status"></div>
+                                        Loading roles...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="shifts" role="tabpanel">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="mb-0 text-white">
+                            <i class="bi bi-clock text-warning me-2"></i>Shifts Management
+                        </h5>
+                        <button class="btn btn-warning text-dark fw-bold" onclick="SettingsModule.openShiftModal()">
+                            <i class="bi bi-plus-lg me-1"></i>New Shift
+                        </button>
+                    </div>
+
+                    <div class="table-responsive rounded border border-secondary border-opacity-25">
+                        <table class="table table-glass">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Schedule</th>
+                                    <th>Tolerance</th>
+                                    <th>Active Days</th>
+                                    <th>Status</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="shifts-table">
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted py-5">
+                                        <div class="spinner-border text-warning spinner-border-sm me-2" role="status"></div>
+                                        Loading shifts...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="departments" role="tabpanel">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="mb-0 text-white">
+                            <i class="bi bi-building text-success me-2"></i>Departments Management
+                        </h5>
+                        <button class="btn btn-success fw-bold" onclick="SettingsModule.openDepartmentModal()">
+                            <i class="bi bi-plus-lg me-1"></i>New Dept
+                        </button>
+                    </div>
+
+                    <div class="table-responsive rounded border border-secondary border-opacity-25">
+                        <table class="table table-glass">
+                            <thead>
+                                <tr>
+                                    <th>Code</th>
+                                    <th>Name</th>
+                                    <th>Employees</th>
+                                    <th>Created Date</th>
+                                    <th>Status</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="departments-table">
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted py-5">
+                                        <div class="spinner-border text-success spinner-border-sm me-2" role="status"></div>
+                                        Loading departments...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="roleModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="roleModalTitle">New Role</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="roleForm">
+                    <input type="hidden" id="roleId">
+                    <div class="mb-3">
+                        <label class="form-label">Role Name *</label>
+                        <input type="text" class="form-control" id="roleName" required maxlength="50" placeholder="e.g. Supervisor">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description *</label>
+                        <textarea class="form-control" id="roleDescription" rows="3" required maxlength="100" placeholder="Brief description of responsibilities"></textarea>
+                    </div>
+                    <div class="form-check form-switch p-2 border border-secondary border-opacity-25 rounded bg-dark bg-opacity-25">
+                        <input class="form-check-input ms-0 me-2" type="checkbox" id="roleActive" checked>
+                        <label class="form-check-label" for="roleActive">Active role</label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-light border-0" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary px-4" onclick="SettingsModule.saveRole()">
+                    <i class="bi bi-check-lg me-2"></i>Save
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="shiftModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="shiftModalTitle">New Shift</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="shiftForm">
+                    <input type="hidden" id="shiftId">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Shift Name *</label>
+                            <input type="text" class="form-control" id="shiftName" required maxlength="50" placeholder="e.g. Morning A">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Tolerance (minutes) *</label>
+                            <input type="number" class="form-control" id="shiftTolerance" value="15" min="0" max="60" required>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Start Time *</label>
+                            <input type="time" class="form-control" id="shiftStartTime" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">End Time *</label>
+                            <input type="time" class="form-control" id="shiftEndTime" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label text-warning small text-uppercase ls-1">Working Days *</label>
+                        <div class="row g-2 p-3 border border-secondary border-opacity-25 rounded bg-dark bg-opacity-25">
+                            <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="shiftMonday" checked><label class="form-check-label" for="shiftMonday">Monday</label></div></div>
+                            <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="shiftTuesday" checked><label class="form-check-label" for="shiftTuesday">Tuesday</label></div></div>
+                            <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="shiftWednesday" checked><label class="form-check-label" for="shiftWednesday">Wednesday</label></div></div>
+                            <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="shiftThursday" checked><label class="form-check-label" for="shiftThursday">Thursday</label></div></div>
+                            <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="shiftFriday" checked><label class="form-check-label" for="shiftFriday">Friday</label></div></div>
+                            <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="shiftSaturday"><label class="form-check-label" for="shiftSaturday">Saturday</label></div></div>
+                            <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" id="shiftSunday"><label class="form-check-label" for="shiftSunday">Sunday</label></div></div>
+                        </div>
+                    </div>
+
+                    <div class="form-check form-switch p-2 border border-secondary border-opacity-25 rounded bg-dark bg-opacity-25">
+                        <input class="form-check-input ms-0 me-2" type="checkbox" id="shiftActive" checked>
+                        <label class="form-check-label" for="shiftActive">Active shift</label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-light border-0" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-warning text-dark fw-bold px-4" onclick="SettingsModule.saveShift()">
+                    <i class="bi bi-check-lg me-2"></i>Save
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="departmentModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="departmentModalTitle">New Department</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="departmentForm">
+                    <input type="hidden" id="departmentId">
+                    <div class="mb-3">
+                        <label class="form-label">Code *</label>
+                        <input type="text" class="form-control" id="departmentCode" required maxlength="50" placeholder="e.g. HR-01">
+                        <small class="text-muted d-block mt-1"><i class="bi bi-info-circle me-1"></i>Unique identifier code</small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Name *</label>
+                        <input type="text" class="form-control" id="departmentName" required maxlength="70" placeholder="e.g. Human Resources">
+                    </div>
+                    <div class="form-check form-switch p-2 border border-secondary border-opacity-25 rounded bg-dark bg-opacity-25">
+                        <input class="form-check-input ms-0 me-2" type="checkbox" id="departmentActive" checked>
+                        <label class="form-check-label" for="departmentActive">Active department</label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-light border-0" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-success fw-bold px-4" onclick="SettingsModule.saveDepartment()">
+                    <i class="bi bi-check-lg me-2"></i>Save
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    // SETTINGS MODULE (Original Logic with Glass Rendering Styles)
+    window.SettingsModule = (function () {
+        'use strict';
+
+        const state = {
+            roleModal: null,
+            shiftModal: null,
+            departmentModal: null
+        };
+
+        // ========== GENERAL FUNCTIONS ==========
+        async function apiCall(url, options = {}) {
+            try {
+                const response = await fetch(url, { credentials: 'include', ...options });
+                if (!response.ok) {
+                    let errorMessage = `Error ${response.status}: ${response.statusText}`;
+                    try {
+                        const errorData = await response.json();
+                        if (errorData.errors) errorMessage += ` - ${errorData.errors.join(', ')}`;
+                        else if (errorData.message) errorMessage += ` - ${errorData.message}`;
+                    } catch (e) { }
+                    throw new Error(errorMessage);
+                }
+                return await response.json();
+            } catch (error) {
+                console.error('API Error:', error);
+                showAlert(error.message, 'danger');
+                throw error;
+            }
+        }
+
+        function showAlert(message, type = 'info') {
+            const div = document.createElement('div');
+            div.className = `alert alert-${type} alert-dismissible fade show position-fixed top-0 start-50 translate-middle-x mt-3 z-3 shadow`;
+            div.innerHTML = `<i class="bi bi-info-circle me-2"></i>${message}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
+            document.body.appendChild(div);
+            setTimeout(() => div.remove(), 4000);
+        }
+
+        // ========== ROLES MANAGEMENT ==========
+        async function loadRoles() {
+            try {
+                const roles = await apiCall('/api/roles?includeInactive=true');
+                renderRoles(roles);
+            } catch (error) {
+                document.getElementById('roles-table').innerHTML = `<tr><td colspan="4" class="text-center text-danger">Error loading data</td></tr>`;
+            }
+        }
+
+        function renderRoles(roles) {
+            const tbody = document.getElementById('roles-table');
+            if (roles.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="text-center text-muted py-5">No roles registered</td></tr>`;
+                return;
+            }
+            // Glass row-inactive class used instead of table-secondary
+            tbody.innerHTML = roles.map(role => `
+                <tr class="${!role.active ? 'row-inactive' : ''}">
+                    <td class="fw-bold text-white">${role.name}</td>
+                    <td>${role.description}</td>
+                    <td><span class="badge ${role.active ? 'bg-success' : 'bg-secondary'} bg-opacity-75">${role.active ? 'Active' : 'Inactive'}</span></td>
+                    <td class="text-end">
+                        <button class="btn btn-sm btn-outline-primary me-1" onclick="SettingsModule.editRole(${role.roleId})"><i class="bi bi-pencil"></i></button>
+                        ${role.active ?
+                    `<button class="btn btn-sm btn-outline-danger" onclick="SettingsModule.deactivateRole(${role.roleId}, '${role.name}')"><i class="bi bi-x-lg"></i></button>` :
+                    `<button class="btn btn-sm btn-outline-success" onclick="SettingsModule.activateRole(${role.roleId})"><i class="bi bi-check-lg"></i></button>`}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // ========== SHIFTS MANAGEMENT ==========
+        async function loadShifts() {
+            try {
+                const shifts = await apiCall('/api/shifts?includeInactive=true');
+                renderShifts(shifts);
+            } catch (error) { document.getElementById('shifts-table').innerHTML = `<tr><td colspan="6" class="text-center text-danger">Error</td></tr>`; }
+        }
+
+        function renderShifts(shifts) {
+            const tbody = document.getElementById('shifts-table');
+            if (shifts.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-5">No shifts registered</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = shifts.map(s => `
+                <tr class="${!s.active ? 'row-inactive' : ''}">
+                    <td class="fw-bold text-white">${s.name}</td>
+                    <td><span class="badge bg-dark border border-secondary">${s.startTime} - ${s.endTime}</span></td>
+                    <td><span class="badge bg-secondary bg-opacity-25">${s.toleranceMinutes} min</span></td>
+                    <td class="small text-muted">${getActiveDays(s)}</td>
+                    <td><span class="badge ${s.active ? 'bg-success' : 'bg-secondary'} bg-opacity-75">${s.active ? 'Active' : 'Inactive'}</span></td>
+                    <td class="text-end">
+                        <button class="btn btn-sm btn-outline-warning me-1" onclick="SettingsModule.editShift(${s.shiftId})"><i class="bi bi-pencil"></i></button>
+                        ${s.active ?
+                    `<button class="btn btn-sm btn-outline-danger" onclick="SettingsModule.deactivateShift(${s.shiftId}, '${s.name}')"><i class="bi bi-x-lg"></i></button>` :
+                    `<button class="btn btn-sm btn-outline-success" onclick="SettingsModule.activateShift(${s.shiftId})"><i class="bi bi-check-lg"></i></button>`}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // ========== DEPARTMENTS MANAGEMENT ==========
+        async function loadDepartments() {
+            try {
+                const departments = await apiCall('/api/departments?includeInactive=true');
+                renderDepartments(departments);
+            } catch (error) { document.getElementById('departments-table').innerHTML = `<tr><td colspan="6" class="text-center text-danger">Error</td></tr>`; }
+        }
+
+        function renderDepartments(departments) {
+            const tbody = document.getElementById('departments-table');
+            if (departments.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-5">No departments registered</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = departments.map(d => `
+                <tr class="${!d.active ? 'row-inactive' : ''}">
+                    <td class="font-monospace text-info small">${d.code}</td>
+                    <td class="fw-bold text-white">${d.name}</td>
+                    <td><span class="badge bg-primary bg-opacity-50">${d.totalEmployees || 0}</span></td>
+                    <td class="small text-muted">${new Date(d.createdAt).toLocaleDateString('en-US')}</td>
+                    <td><span class="badge ${d.active ? 'bg-success' : 'bg-secondary'} bg-opacity-75">${d.active ? 'Active' : 'Inactive'}</span></td>
+                    <td class="text-end">
+                        <button class="btn btn-sm btn-outline-success me-1" onclick="SettingsModule.editDepartment(${d.departmentId})"><i class="bi bi-pencil"></i></button>
+                        ${d.active ?
+                    `<button class="btn btn-sm btn-outline-danger" onclick="SettingsModule.deactivateDepartment(${d.departmentId}, '${d.name}')"><i class="bi bi-x-lg"></i></button>` :
+                    `<button class="btn btn-sm btn-outline-success" onclick="SettingsModule.activateDepartment(${d.departmentId})"><i class="bi bi-check-lg"></i></button>`}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Helper functions
+        function getActiveDays(s) {
+            const days = [];
+            if (s.monday) days.push('Mon'); if (s.tuesday) days.push('Tue'); if (s.wednesday) days.push('Wed');
+            if (s.thursday) days.push('Thu'); if (s.friday) days.push('Fri'); if (s.saturday) days.push('Sat'); if (s.sunday) days.push('Sun');
+            return days.join(', ');
+        }
+
+        // Modals and CRUD
+        function openRoleModal() {
+            document.getElementById('roleForm').reset();
+            document.getElementById('roleId').value = '';
+            document.getElementById('roleModalTitle').textContent = 'New Role';
+            document.getElementById('roleActive').checked = true;
+            if (!state.roleModal) state.roleModal = new bootstrap.Modal(document.getElementById('roleModal'));
+            state.roleModal.show();
+        }
+
+        async function editRole(id) {
+            try {
+                const role = await apiCall(`/api/roles/${id}`);
+                document.getElementById('roleId').value = role.roleId;
+                document.getElementById('roleName').value = role.name;
+                document.getElementById('roleDescription').value = role.description;
+                document.getElementById('roleActive').checked = role.active;
+                document.getElementById('roleModalTitle').textContent = 'Edit Role';
+                if (!state.roleModal) state.roleModal = new bootstrap.Modal(document.getElementById('roleModal'));
+                state.roleModal.show();
+            } catch (e) { }
+        }
+
+        async function saveRole() {
+            const form = document.getElementById('roleForm');
+            if (!form.checkValidity()) { form.reportValidity(); return; }
+            const data = { name: document.getElementById('roleName').value.trim(), description: document.getElementById('roleDescription').value.trim() };
+            const id = document.getElementById('roleId').value;
+            try {
+                if (id) await apiCall(`/api/roles/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+                else await apiCall('/api/roles', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+                showAlert(`Role ${id ? 'updated' : 'created'} successfully`, 'success');
+                state.roleModal.hide(); loadRoles();
+            } catch (e) { }
+        }
+
+        async function deactivateRole(id, name) {
+            if (!confirm(`Deactivate "${name}"?`)) return;
+            try { await apiCall(`/api/roles/${id}`, { method: 'DELETE' }); showAlert('Role deactivated', 'success'); loadRoles(); } catch (e) { }
+        }
+        async function activateRole(id) {
+            try { await apiCall(`/api/roles/${id}/activate`, { method: 'PUT' }); showAlert('Role activated', 'success'); loadRoles(); } catch (e) { }
+        }
+
+        // --- Shifts and Departments (Identical Pattern) ---
+        function openShiftModal() {
+            document.getElementById('shiftForm').reset();
+            document.getElementById('shiftId').value = '';
+            document.getElementById('shiftModalTitle').textContent = 'New Shift';
+            document.getElementById('shiftTolerance').value = '15';
+            document.getElementById('shiftStartTime').value = '08:00'; document.getElementById('shiftEndTime').value = '16:00';
+            ['shiftMonday', 'shiftTuesday', 'shiftWednesday', 'shiftThursday', 'shiftFriday'].forEach(id => document.getElementById(id).checked = true);
+            document.getElementById('shiftActive').checked = true;
+            if (!state.shiftModal) state.shiftModal = new bootstrap.Modal(document.getElementById('shiftModal'));
+            state.shiftModal.show();
+        }
+
+        async function editShift(id) {
+            try {
+                const s = await apiCall(`/api/shifts/${id}`);
+                document.getElementById('shiftId').value = s.shiftId;
+                document.getElementById('shiftModalTitle').textContent = 'Edit Shift';
+                document.getElementById('shiftName').value = s.name;
+                document.getElementById('shiftTolerance').value = s.toleranceMinutes;
+                document.getElementById('shiftStartTime').value = s.startTime;
+                document.getElementById('shiftEndTime').value = s.endTime;
+                document.getElementById('shiftActive').checked = s.active;
+                document.getElementById('shiftMonday').checked = s.monday; document.getElementById('shiftTuesday').checked = s.tuesday;
+                document.getElementById('shiftWednesday').checked = s.wednesday; document.getElementById('shiftThursday').checked = s.thursday;
+                document.getElementById('shiftFriday').checked = s.friday; document.getElementById('shiftSaturday').checked = s.saturday;
+                document.getElementById('shiftSunday').checked = s.sunday;
+                if (!state.shiftModal) state.shiftModal = new bootstrap.Modal(document.getElementById('shiftModal'));
+                state.shiftModal.show();
+            } catch (e) { }
+        }
+
+        async function saveShift() {
+            const form = document.getElementById('shiftForm');
+            if (!form.checkValidity()) { form.reportValidity(); return; }
+            if (document.getElementById('shiftEndTime').value <= document.getElementById('shiftStartTime').value) { showAlert('End time must be after start time', 'warning'); return; }
+
+            const data = {
+                name: document.getElementById('shiftName').value.trim(),
+                startTime: document.getElementById('shiftStartTime').value,
+                endTime: document.getElementById('shiftEndTime').value,
+                toleranceMinutes: parseInt(document.getElementById('shiftTolerance').value),
+                monday: document.getElementById('shiftMonday').checked, tuesday: document.getElementById('shiftTuesday').checked,
+                wednesday: document.getElementById('shiftWednesday').checked, thursday: document.getElementById('shiftThursday').checked,
+                friday: document.getElementById('shiftFriday').checked, saturday: document.getElementById('shiftSaturday').checked,
+                sunday: document.getElementById('shiftSunday').checked, active: document.getElementById('shiftActive').checked
+            };
+            const id = document.getElementById('shiftId').value;
+            try {
+                if (id) await apiCall(`/api/shifts/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+                else await apiCall('/api/shifts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+                showAlert(`Shift ${id ? 'updated' : 'created'}`, 'success');
+                state.shiftModal.hide(); loadShifts();
+            } catch (e) { }
+        }
+
+        async function deactivateShift(id, name) { if (confirm(`Deactivate ${name}?`)) { try { await apiCall(`/api/shifts/${id}`, { method: 'DELETE' }); showAlert('Deactivated', 'success'); loadShifts(); } catch (e) { } } }
+        async function activateShift(id) { try { await apiCall(`/api/shifts/${id}/activate`, { method: 'PUT' }); showAlert('Activated', 'success'); loadShifts(); } catch (e) { } }
+
+        function openDepartmentModal() {
+            document.getElementById('departmentForm').reset();
+            document.getElementById('departmentId').value = '';
+            document.getElementById('departmentModalTitle').textContent = 'New Department';
+            document.getElementById('departmentActive').checked = true;
+            if (!state.departmentModal) state.departmentModal = new bootstrap.Modal(document.getElementById('departmentModal'));
+            state.departmentModal.show();
+        }
+
+        async function editDepartment(id) {
+            try {
+                const d = await apiCall(`/api/departments/${id}`);
+                document.getElementById('departmentId').value = d.departmentId;
+                document.getElementById('departmentModalTitle').textContent = 'Edit Department';
+                document.getElementById('departmentCode').value = d.code;
+                document.getElementById('departmentName').value = d.name;
+                document.getElementById('departmentActive').checked = d.active;
+                if (!state.departmentModal) state.departmentModal = new bootstrap.Modal(document.getElementById('departmentModal'));
+                state.departmentModal.show();
+            } catch (e) { }
+        }
+
+        async function saveDepartment() {
+            const form = document.getElementById('departmentForm');
+            if (!form.checkValidity()) { form.reportValidity(); return; }
+            const id = document.getElementById('departmentId').value;
+            const name = document.getElementById('departmentName').value.trim();
+            const code = document.getElementById('departmentCode').value.trim();
+            try {
+                if (id) await apiCall(`/api/departments/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name }) });
+                else await apiCall('/api/departments', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, code }) });
+                showAlert(`Department ${id ? 'updated' : 'created'}`, 'success');
+                state.departmentModal.hide(); loadDepartments();
+            } catch (e) { }
+        }
+
+        async function deactivateDepartment(id, name) { if (confirm(`Deactivate ${name}?`)) { try { await apiCall(`/api/departments/${id}`, { method: 'DELETE' }); showAlert('Deactivated', 'success'); loadDepartments(); } catch (e) { } } }
+        async function activateDepartment(id) { try { await apiCall(`/api/departments/${id}/activate`, { method: 'PUT' }); showAlert('Activated', 'success'); loadDepartments(); } catch (e) { } }
+
+        // Initialization
+        async function init() {
+            await Promise.all([loadRoles(), loadShifts(), loadDepartments()]);
+        }
+
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+        else init();
+
+        return {
+            init,
+            openRoleModal, editRole, saveRole, deactivateRole, activateRole,
+            openShiftModal, editShift, saveShift, deactivateShift, activateShift,
+            openDepartmentModal, editDepartment, saveDepartment, deactivateDepartment, activateDepartment
+        };
+    })();
+</script>

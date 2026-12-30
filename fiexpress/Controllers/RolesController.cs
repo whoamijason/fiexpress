@@ -1,6 +1,6 @@
-﻿// ========================================
-// ARCHIVO: Controllers/RolesController.cs
-// CRUD de Roles
+// ========================================
+// FILE: Controllers/RolesController.cs
+// Roles CRUD
 // ========================================
 using fiexpress.Data;
 using fiexpress.Models;
@@ -27,27 +27,27 @@ namespace fiexpress.Controllers
 
         // GET: api/roles
         [HttpGet]
-        public async Task<IActionResult> GetAll([FromQuery] bool incluirInactivos = false)
+        public async Task<IActionResult> GetAll([FromQuery] bool includeInactive = false)
         {
             try
             {
                 var query = _context.Roles.AsQueryable();
 
-                if (!incluirInactivos)
+                if (!includeInactive)
                 {
-                    query = query.Where(r => r.activo);
+                    query = query.Where(r => r.Active);
                 }
 
                 var roles = await query
-                    .OrderBy(r => r.nombre)
+                    .OrderBy(r => r.Name)
                     .ToListAsync();
 
                 return Ok(roles);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error al obtener roles");
-                return StatusCode(500, new { mensaje = "Error al obtener roles" });
+                _logger.LogError(ex, "Error retrieving roles");
+                return StatusCode(500, new { message = "Error retrieving roles" });
             }
         }
 
@@ -57,139 +57,138 @@ namespace fiexpress.Controllers
         {
             try
             {
-                var rol = await _context.Roles.FindAsync(id);
+                var role = await _context.Roles.FindAsync(id);
 
-                if (rol == null)
+                if (role == null)
                 {
-                    return NotFound(new { mensaje = $"Rol con ID {id} no encontrado" });
+                    return NotFound(new { message = $"Role with ID {id} not found" });
                 }
 
-                return Ok(rol);
+                return Ok(role);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error al obtener rol {Id}", id);
-                return StatusCode(500, new { mensaje = "Error al obtener rol" });
+                _logger.LogError(ex, "Error retrieving role {Id}", id);
+                return StatusCode(500, new { message = "Error retrieving role" });
             }
         }
 
         // POST: api/roles
         [HttpPost]
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Create([FromBody] RolDto dto)
+        public async Task<IActionResult> Create([FromBody] RoleDto dto)
         {
             try
             {
-                // Validar que no exista el nombre
-                if (await _context.Roles.AnyAsync(r => r.nombre == dto.Nombre))
+                // Validate unique role name
+                if (await _context.Roles.AnyAsync(r => r.Name == dto.Name))
                 {
-                    return BadRequest(new { mensaje = "El nombre del rol ya existe" });
+                    return BadRequest(new { message = "Role name already exists" });
                 }
 
-                var rol = new Rol
+                var role = new Role
                 {
-                    nombre = dto.Nombre,
-                    descripcion = dto.Descripcion,
-                    activo = true
+                    Name = dto.Name,
+                    Description = dto.Description,
+                    Active = true
                 };
 
-                _context.Roles.Add(rol);
+                _context.Roles.Add(role);
                 await _context.SaveChangesAsync();
 
-                return CreatedAtAction(nameof(GetById), new { id = rol.idRol }, new
+                return CreatedAtAction(nameof(GetById), new { id = role.RoleId }, new
                 {
-                    mensaje = "Rol creado exitosamente",
-                    rol.idRol
+                    message = "Role created successfully",
+                    role.RoleId
                 });
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error al crear rol");
-                return StatusCode(500, new { mensaje = "Error al crear rol" });
+                _logger.LogError(ex, "Error creating role");
+                return StatusCode(500, new { message = "Error creating role" });
             }
         }
 
         // PUT: api/roles/{id}
         [HttpPut("{id}")]
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Update(int id, [FromBody] RolDto dto)
+        public async Task<IActionResult> Update(int id, [FromBody] RoleDto dto)
         {
             try
             {
-                var rol = await _context.Roles.FindAsync(id);
+                var role = await _context.Roles.FindAsync(id);
 
-                if (rol == null)
+                if (role == null)
                 {
-                    return NotFound(new { mensaje = $"Rol con ID {id} no encontrado" });
+                    return NotFound(new { message = $"Role with ID {id} not found" });
                 }
 
-                // Validar nombre único (si cambió)
-                if (dto.Nombre != rol.nombre &&
-                    await _context.Roles.AnyAsync(r => r.nombre == dto.Nombre && r.idRol != id))
+                // Validate unique name if changed
+                if (dto.Name != role.Name &&
+                    await _context.Roles.AnyAsync(r => r.Name == dto.Name && r.RoleId != id))
                 {
-                    return BadRequest(new { mensaje = "El nombre del rol ya existe" });
+                    return BadRequest(new { message = "Role name already exists" });
                 }
 
-                rol.nombre = dto.Nombre;
-                rol.descripcion = dto.Descripcion;
+                role.Name = dto.Name;
+                role.Description = dto.Description;
 
                 await _context.SaveChangesAsync();
 
-                return Ok(new { mensaje = "Rol actualizado exitosamente" });
+                return Ok(new { message = "Role updated successfully" });
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error al actualizar rol {Id}", id);
-                return StatusCode(500, new { mensaje = "Error al actualizar rol" });
+                _logger.LogError(ex, "Error updating role {Id}", id);
+                return StatusCode(500, new { message = "Error updating role" });
             }
         }
 
-
-        // PUT: api/roles/{id}/activar
-        [HttpPut("{id}/activar")]
+        // PUT: api/roles/{id}/activate
+        [HttpPut("{id}/activate")]
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Activar(int id)
+        public async Task<IActionResult> Activate(int id)
         {
             try
             {
-                var rol = await _context.Roles.FindAsync(id);
+                var role = await _context.Roles.FindAsync(id);
 
-                if (rol == null)
+                if (role == null)
                 {
-                    return NotFound(new { mensaje = $"Rol con ID {id} no encontrado" });
+                    return NotFound(new { message = $"Role with ID {id} not found" });
                 }
 
-                if (rol.activo)
+                if (role.Active)
                 {
-                    return BadRequest(new { mensaje = "El rol ya está activo" });
+                    return BadRequest(new { message = "Role is already active" });
                 }
 
-                rol.activo = true;
+                role.Active = true;
                 await _context.SaveChangesAsync();
 
-                // Registrar auditoría
+                // Record audit log
                 var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-                if (int.TryParse(userId, out int usuarioId))
+                if (int.TryParse(userId, out int parsedUserId))
                 {
-                    var auditoria = new Auditoria
+                    var auditLog = new AuditLog
                     {
-                        idAuditoriaUsuario = usuarioId,
-                        accion = "ACTIVAR_ROL",
-                        entidad_afectada = "Rol",
-                        fecha_accion = DateTime.Now,
-                        ip = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "Unknown",
-                        descripcion = $"Rol activado: {rol.nombre}"
+                        UserId = parsedUserId,
+                        Action = "ACTIVATE_ROLE",
+                        AffectedEntity = "Role",
+                        ActionDate = DateTime.Now,
+                        IpAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "Unknown",
+                        Description = $"Role activated: {role.Name}"
                     };
-                    _context.Auditorias.Add(auditoria);
+                    _context.AuditLogs.Add(auditLog);
                     await _context.SaveChangesAsync();
                 }
 
-                return Ok(new { mensaje = "Rol activado exitosamente" });
+                return Ok(new { message = "Role activated successfully" });
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error al activar rol {Id}", id);
-                return StatusCode(500, new { mensaje = "Error al activar rol" });
+                _logger.LogError(ex, "Error activating role {Id}", id);
+                return StatusCode(500, new { message = "Error activating role" });
             }
         }
 
@@ -200,38 +199,38 @@ namespace fiexpress.Controllers
         {
             try
             {
-                var rol = await _context.Roles.FindAsync(id);
+                var role = await _context.Roles.FindAsync(id);
 
-                if (rol == null)
+                if (role == null)
                 {
-                    return NotFound(new { mensaje = $"Rol con ID {id} no encontrado" });
+                    return NotFound(new { message = $"Role with ID {id} not found" });
                 }
 
-                // Verificar si tiene empleados asociados
-                var tieneEmpleados = await _context.Empleados.AnyAsync(e => e.idRol == id && e.activo);
+                // Check for active assigned employees
+                var hasEmployees = await _context.Employees.AnyAsync(e => e.RoleId == id && e.Active);
 
-                if (tieneEmpleados)
+                if (hasEmployees)
                 {
-                    return BadRequest(new { mensaje = "No se puede desactivar un rol con empleados activos" });
+                    return BadRequest(new { message = "Cannot deactivate a role with active employees" });
                 }
 
-                rol.activo = false;
+                role.Active = false;
                 await _context.SaveChangesAsync();
 
-                return Ok(new { mensaje = "Rol desactivado exitosamente" });
+                return Ok(new { message = "Role deactivated successfully" });
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error al desactivar rol {Id}", id);
-                return StatusCode(500, new { mensaje = "Error al desactivar rol" });
+                _logger.LogError(ex, "Error deactivating role {Id}", id);
+                return StatusCode(500, new { message = "Error deactivating role" });
             }
         }
     }
 
-    // DTO para Roles
-    public class RolDto
+    // DTO for Roles
+    public class RoleDto
     {
-        public string Nombre { get; set; }
-        public string Descripcion { get; set; }
+        public string Name { get; set; }
+        public string Description { get; set; }
     }
 }

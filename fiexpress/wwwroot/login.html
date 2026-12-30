@@ -1,9 +1,9 @@
-﻿<!DOCTYPE html>
-<html lang="es">
+<!DOCTYPE html>
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FiExpress - Iniciar Sesión</title>
+    <title>FiExpress - Sign In</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -13,7 +13,7 @@
             font-family: 'Inter', sans-serif;
         }
 
-        /* === NUEVA PALETA DE COLORES PERSONALIZADA === */
+        /* === CUSTOM BRAND COLOR PALETTE === */
         .bg-gradient-brand {
             background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
         }
@@ -38,7 +38,7 @@
             --tw-ring-color: #2c5364;
         }
 
-        /* Animaciones decorativas */
+        /* Decorative animations */
         @keyframes scan {
             0% {
                 top: 0;
@@ -103,7 +103,7 @@
             animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
         }
 
-        /* Perspectiva y Clases de Estado */
+        /* 3D perspective and state classes */
         .perspective-1000 {
             perspective: 1000px;
         }
@@ -118,7 +118,7 @@
             transform: scale(0.9) translateX(0) translateY(50px) rotateX(12deg) !important;
             transition: all 0.5s ease-in-out;
             top: 28% !important;
-            z-index: 50 !important; /* Máxima prioridad al validar */
+            z-index: 50 !important; /* Highest layer while validating */
         }
 
         .card-success {
@@ -132,7 +132,7 @@
             transition: all 0.3s ease-in-out;
         }
 
-        /* Animación suave para la alerta al aparecer */
+        /* Smooth fade-in animation for alert messages */
         @keyframes fadeIn {
             from {
                 opacity: 0;
@@ -154,14 +154,13 @@
 
     <div class="min-h-screen w-full flex">
 
-        <!-- SECCIÓN IZQUIERDA: FORMULARIO -->
+        <!-- LEFT SECTION: FORM -->
         <div class="w-full lg:w-1/2 flex flex-col justify-center px-8 md:px-16 lg:px-24 relative z-10 bg-white shadow-2xl lg:shadow-none">
 
             <div class="max-w-md w-full mx-auto">
                 <div class="mb-8 text-center lg:text-left" style="text-align:center;">
-                  
                     <h2 class="text-3xl font-bold text-slate-800">FiExpress</h2>
-                    <p class="text-slate-500 mt-2">Sistema de Control de Asistencia</p>
+                    <p class="text-slate-500 mt-2">Attendance Management System</p>
                 </div>
 
                 <div id="alert-container" class="mb-4"></div>
@@ -170,13 +169,12 @@
 
                     <div class="relative group">
                         <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                            <!-- Icono cambia a color marca al enfocar -->
                             <i class="bi bi-person-fill text-gray-400 group-focus-within:text-brand transition-colors text-xl"></i>
                         </div>
                         <input type="text" id="username" required
                                class="block w-full pl-10 pr-3 py-4 border border-gray-200 rounded-xl bg-gray-50 text-gray-900 placeholder-gray-400 focus:outline-none focus:bg-white focus:ring-2 ring-brand focus:border-transparent transition-all duration-300"
-                               placeholder="Usuario">
-                        <label for="username" class="absolute -top-2 left-2 bg-white px-1 text-xs text-brand font-semibold hidden group-focus-within:block">Usuario</label>
+                               placeholder="Username">
+                        <label for="username" class="absolute -top-2 left-2 bg-white px-1 text-xs text-brand font-semibold hidden group-focus-within:block">Username</label>
                     </div>
 
                     <div class="relative group">
@@ -185,15 +183,15 @@
                         </div>
                         <input type="password" id="password" required
                                class="block w-full pl-10 pr-3 py-4 border border-gray-200 rounded-xl bg-gray-50 text-gray-900 placeholder-gray-400 focus:outline-none focus:bg-white focus:ring-2 ring-brand focus:border-transparent transition-all duration-300"
-                               placeholder="Contraseña">
-                        <label for="password" class="absolute -top-2 left-2 bg-white px-1 text-xs text-brand font-semibold hidden group-focus-within:block">Contraseña</label>
+                               placeholder="Password">
+                        <label for="password" class="absolute -top-2 left-2 bg-white px-1 text-xs text-brand font-semibold hidden group-focus-within:block">Password</label>
                     </div>
 
                     <button type="submit" id="btn-login"
                             class="w-full flex justify-center py-4 px-4 border border-transparent text-sm font-bold rounded-xl text-white bg-brand hover:bg-brand-dark focus:outline-none focus:ring-2 focus:ring-offset-2 ring-brand transition-all duration-300 transform hover:scale-[1.02] shadow-lg shadow-slate-400">
 
                         <span id="login-text" class="flex items-center gap-2">
-                            Iniciar Sesión <i class="bi bi-arrow-right"></i>
+                            Sign In <i class="bi bi-arrow-right"></i>
                         </span>
 
                         <div id="login-spinner" class="hidden flex items-center gap-2">
@@ -201,9 +199,9 @@
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                             </svg>
-                            <span>Validando...</span>
+                            <span>Validating...</span>
                         </div>
-                        <span id="login-success-text" class="hidden flex items-center gap-2"><i class="bi bi-check-circle-fill"></i> Acceso Concedido</span>
+                        <span id="login-success-text" class="hidden flex items-center gap-2"><i class="bi bi-check-circle-fill"></i> Access Granted</span>
                         <span id="login-error-text" class="hidden flex items-center gap-2"><i class="bi bi-x-circle-fill"></i> Error</span>
                     </button>
                 </form>
@@ -214,24 +212,23 @@
             </div>
         </div>
 
-        <!-- SECCIÓN DERECHA: ANIMACIÓN 3D -->
+        <!-- RIGHT SECTION: 3D ANIMATION -->
         <div class="hidden lg:flex w-1/2 relative items-center justify-center perspective-1000 overflow-hidden bg-gradient-brand">
 
-            <!-- Elementos decorativos de fondo ajustados a la nueva paleta -->
+            <!-- Decorative background blobs -->
             <div class="absolute w-[500px] h-[500px] bg-[#2c5364] rounded-full mix-blend-overlay filter blur-[100px] opacity-30 animate-blob top-0 right-0"></div>
             <div class="absolute w-[500px] h-[500px] bg-[#0f2027] rounded-full mix-blend-multiply filter blur-[100px] opacity-40 animate-blob animation-delay-2000 bottom-0 left-0"></div>
 
             <div class="relative w-full h-full flex items-center justify-center perspective-1000">
 
-                <!-- 1. EL LECTOR -->
-                <!-- z-0 para que quede al fondo -->
+                <!-- 1. RFID READER -->
                 <div id="reader-device" class="relative z-0 w-64 h-96 bg-slate-800 rounded-3xl shadow-2xl border border-slate-700 flex flex-col items-center justify-between p-6 transition-all duration-300">
                     <div class="w-full h-32 bg-black rounded-lg border border-slate-600 relative overflow-hidden flex items-center justify-center">
                         <div id="screen-bg" class="absolute inset-0 bg-[#2c5364] opacity-20 transition-colors duration-500"></div>
 
-                        <!-- Texto de pantalla: z-10 (menor que la tarjeta) -->
+                        <!-- Screen text: z-10 (behind the card) -->
                         <div class="relative z-10 text-center font-mono font-bold">
-                            <span id="screen-text" class="text-[#2c5364] text-sm animate-pulse">ESPERANDO...</span>
+                            <span id="screen-text" class="text-[#2c5364] text-sm animate-pulse">WAITING...</span>
                         </div>
 
                         <div id="scan-line" class="absolute top-0 left-0 w-full h-1 bg-[#2c5364] shadow-[0_0_10px_rgba(44,83,100,0.8)] hidden"></div>
@@ -245,13 +242,12 @@
                     <div class="text-slate-600 text-xs font-bold tracking-widest">SECURE ACCESS</div>
                 </div>
 
-                <!-- 2. LA TARJETA -->
-                <!-- z-20 AQUI ASEGURA QUE SIEMPRE ESTÉ SOBRE EL LECTOR Y SU TEXTO -->
+                <!-- 2. EMPLOYEE BADGE CARD -->
                 <div id="employee-card" class="absolute z-20 w-56 h-80 bg-white rounded-2xl shadow-xl overflow-hidden border-t border-white/50"
                      style="right: 15%; transform-style: preserve-3d;">
 
                     <div class="h-full w-full relative flex flex-col">
-                        <!-- Header de tarjeta con el color de la marca -->
+                        <!-- Brand-colored card header -->
                         <div class="h-24 bg-brand p-4 flex justify-between items-start">
                             <div class="w-3 h-3 rounded-full bg-white/50"></div>
                             <div class="text-white/80 text-[10px] font-mono">ID: EMP-2025</div>
@@ -271,7 +267,7 @@
                             <div class="w-full h-4 bg-black/80" style="clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 10% 50%, 0 0);"></div>
                         </div>
                     </div>
-                    <!-- Brillo -->
+                    <!-- Gloss overlay -->
                     <div class="absolute inset-0 bg-gradient-to-tr from-transparent via-white/20 to-transparent pointer-events-none"></div>
                 </div>
 
@@ -290,7 +286,7 @@
 
         let currentState = 'idle';
 
-        // Parallax Mouse Move
+        // Mouse parallax effect
         document.addEventListener('mousemove', (e) => {
             if (currentState === 'idle' || currentState === 'typing') {
                 const x = (window.innerWidth - e.pageX) / 50;
@@ -315,7 +311,7 @@
         function setVisualState(state) {
             currentState = state;
 
-            // RESETEAMOS LAS CLASES
+            // Reset classes
             card.className = `absolute z-20 w-56 h-80 bg-white rounded-2xl shadow-xl overflow-hidden border-t border-white/50`;
             reader.classList.remove('shake-animation');
             scanLine.classList.add('hidden');
@@ -323,30 +319,28 @@
 
             if (state === 'idle') {
                 card.style.right = '15%';
-                screenText.innerText = "ESPERANDO...";
-                // Texto color brand
+                screenText.innerText = "WAITING...";
                 screenText.className = "text-[#2c5364] text-sm animate-pulse";
                 screenBg.className = "absolute inset-0 bg-[#2c5364] opacity-20 transition-colors duration-500";
                 ledRing.className = "absolute inset-0 rounded-full border-4 border-slate-600 blur-[2px]";
             }
             else if (state === 'typing') {
                 card.classList.add('card-typing');
-                screenText.innerText = "LISTO...";
+                screenText.innerText = "READY...";
                 screenText.className = "text-yellow-400 text-sm";
                 ledRing.className = "absolute inset-0 rounded-full border-4 border-yellow-500 blur-[2px] opacity-50";
             }
             else if (state === 'validating') {
                 card.classList.add('card-validating');
-                screenText.innerText = "LEYENDO...";
+                screenText.innerText = "READING...";
                 screenText.className = "text-white text-sm font-bold";
                 scanLine.classList.remove('hidden');
                 scanLine.classList.add('animate-scan');
-                // Usamos el color intermedio para validar
                 ledRing.className = "absolute inset-0 rounded-full border-4 border-[#2c5364] shadow-[0_0_15px_rgba(44,83,100,0.4)] blur-[2px]";
             }
             else if (state === 'success') {
                 card.classList.add('card-success');
-                screenText.innerText = "BIENVENIDO";
+                screenText.innerText = "WELCOME";
                 screenText.className = "text-green-400 text-sm font-bold";
                 screenBg.className = "absolute inset-0 bg-green-500 opacity-30";
                 ledRing.className = "absolute inset-0 rounded-full border-4 border-green-500 shadow-[0_0_20px_rgba(34,197,94,0.6)] blur-[2px]";
@@ -354,14 +348,14 @@
             else if (state === 'error') {
                 card.classList.add('card-error');
                 reader.classList.add('shake-animation');
-                screenText.innerText = "DENEGADO";
+                screenText.innerText = "DENIED";
                 screenText.className = "text-red-400 text-sm font-bold";
                 screenBg.className = "absolute inset-0 bg-red-500 opacity-30";
                 ledRing.className = "absolute inset-0 rounded-full border-4 border-red-500 shadow-[0_0_20px_rgba(239,68,68,0.6)] blur-[2px]";
             }
         }
 
-        // LÓGICA DE LOGIN
+        // LOGIN LOGIC
         document.getElementById('login-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             const username = document.getElementById('username').value.trim();
@@ -399,14 +393,14 @@
                     btn.classList.add('bg-green-500', 'hover:bg-green-600');
 
                     setTimeout(() => {
-                        const destino = (data.usuario.rol === 'Admin' || data.usuario.esSupervisor)
+                        const destination = (data.user.role === 'Admin' || data.user.isSupervisor)
                             ? '/index.html'
-                            : '/panel-empleado.html';
-                        window.location.href = destino;
+                            : '/employee-panel.html';
+                        window.location.href = destination;
                     }, 1000);
 
                 } else {
-                    throw new Error(data.mensaje || 'Credenciales incorrectas');
+                    throw new Error(data.message || 'Invalid credentials');
                 }
             } catch (error) {
                 console.error('Error:', error);
@@ -415,7 +409,7 @@
                 btnError.classList.remove('hidden');
                 btn.classList.remove('bg-brand', 'hover:bg-brand-dark');
                 btn.classList.add('bg-red-500', 'hover:bg-red-600');
-                mostrarAlerta(error.message || 'Error de conexión', 'danger');
+                showAlert(error.message || 'Connection error', 'danger');
 
                 setTimeout(() => {
                     resetButton();
@@ -435,16 +429,15 @@
             document.getElementById('login-success-text').classList.add('hidden');
         }
 
-        function mostrarAlerta(mensaje, tipo) {
+        function showAlert(message, type) {
             const container = document.getElementById('alert-container');
-            // Usamos color brand-dark para el borde si no es danger, para mantener tema
-            const colorClass = tipo === 'danger'
+            const colorClass = type === 'danger'
                 ? 'bg-red-50 text-red-700 border-red-200'
                 : 'bg-slate-50 text-slate-700 border-slate-200';
 
             container.innerHTML = `
                     <div class="p-4 mb-4 text-sm border rounded-lg ${colorClass} flex justify-between items-center animate-fade-in" role="alert">
-                        <span><i class="bi bi-exclamation-triangle-fill mr-2"></i>${mensaje}</span>
+                        <span><i class="bi bi-exclamation-triangle-fill mr-2"></i>${message}</span>
                         <button onclick="this.parentElement.remove()" class="font-bold text-lg">&times;</button>
                     </div>
                 `;

@@ -1,11 +1,10 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using fiexpress.Data;
 using fiexpress.Models;
-using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 
 namespace fiexpress.Controllers
 {
@@ -28,52 +27,52 @@ namespace fiexpress.Controllers
         {
             try
             {
-                // Buscar usuario por username
-                var usuario = await _context.Usuarios
-                    .Include(u => u.Empleado)
-                        .ThenInclude(e => e.Rol)
-                    .Include(u => u.Empleado)
-                        .ThenInclude(e => e.Departamento)
-                    .Include(u => u.Empleado.Supervisor)
-                    .FirstOrDefaultAsync(u => u.username == request.Username && u.activo);
+                // Find active user by username
+                var user = await _context.Users
+                    .Include(u => u.Employee)
+                        .ThenInclude(e => e.Role)
+                    .Include(u => u.Employee)
+                        .ThenInclude(e => e.Department)
+                    .Include(u => u.Employee.Supervisor)
+                    .FirstOrDefaultAsync(u => u.Username == request.Username && u.Active);
 
-                if (usuario == null)
+                if (user == null)
                 {
-                    return Unauthorized(new { mensaje = "Usuario o contraseña incorrectos" });
+                    return Unauthorized(new { message = "Invalid username or password" });
                 }
 
-                // TODO: Implementar hash de contraseña (bcrypt, etc.)
-                if (usuario.password != request.Password)
+                // TODO: Implement password hashing (bcrypt, etc.)
+                if (user.Password != request.Password)
                 {
-                    return Unauthorized(new { mensaje = "Usuario o contraseña incorrectos" });
+                    return Unauthorized(new { message = "Invalid username or password" });
                 }
 
-                // Verificar que el empleado esté activo
-                if (!usuario.Empleado.activo)
+                // Verify that the employee is active
+                if (!user.Employee.Active)
                 {
-                    return Unauthorized(new { mensaje = "Empleado inactivo" });
+                    return Unauthorized(new { message = "Employee is inactive" });
                 }
 
-                // Actualizar último login
-                usuario.ultimo_login = DateTime.Now;
+                // Update last login timestamp
+                user.LastLogin = DateTime.Now;
                 await _context.SaveChangesAsync();
 
-                // Crear claims para la sesión
+                // Build session claims
                 var claims = new List<Claim>
                 {
-                    new Claim(ClaimTypes.NameIdentifier, usuario.idUsuario.ToString()),
-                    new Claim(ClaimTypes.Name, usuario.username),
-                    new Claim(ClaimTypes.Email, usuario.Empleado.email),
-                    new Claim("EmpleadoId", usuario.Empleado.idEmpleado.ToString()),
-                    new Claim("NombreCompleto", usuario.Empleado.nombre),
-                    new Claim(ClaimTypes.Role, usuario.Empleado.Rol.nombre)
+                    new Claim(ClaimTypes.NameIdentifier, user.UserId.ToString()),
+                    new Claim(ClaimTypes.Name, user.Username),
+                    new Claim(ClaimTypes.Email, user.Employee.Email),
+                    new Claim("EmployeeId", user.Employee.EmployeeId.ToString()),
+                    new Claim("FullName", user.Employee.Name),
+                    new Claim(ClaimTypes.Role, user.Employee.Role.Name)
                 };
 
-                // Verificar si es supervisor
-                if (usuario.Empleado.Supervisor != null)
+                // Check if the employee is a supervisor
+                if (user.Employee.Supervisor != null)
                 {
-                    claims.Add(new Claim("EsSupervisor", "true"));
-                    claims.Add(new Claim("SupervisorId", usuario.Empleado.Supervisor.idSupervisor.ToString()));
+                    claims.Add(new Claim("IsSupervisor", "true"));
+                    claims.Add(new Claim("SupervisorId", user.Employee.Supervisor.SupervisorId.ToString()));
                 }
 
                 var claimsIdentity = new ClaimsIdentity(claims, "CookieAuth");
@@ -86,38 +85,38 @@ namespace fiexpress.Controllers
                     ExpiresUtc = DateTimeOffset.UtcNow.AddHours(8)
                 });
 
-                // Registrar auditoría
-                var auditoria = new Auditoria
+                // Record audit log
+                var auditLog = new AuditLog
                 {
-                    idAuditoriaUsuario = usuario.idUsuario,
-                    accion = "LOGIN",
-                    entidad_afectada = "Usuario",
-                    fecha_accion = DateTime.Now,
-                    ip = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "Unknown",
-                    descripcion = $"Login exitoso de {usuario.username}"
+                    UserId = user.UserId,
+                    Action = "LOGIN",
+                    AffectedEntity = "User",
+                    ActionDate = DateTime.Now,
+                    IpAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "Unknown",
+                    Description = $"Successful login for {user.Username}"
                 };
-                _context.Auditorias.Add(auditoria);
+                _context.AuditLogs.Add(auditLog);
                 await _context.SaveChangesAsync();
 
                 return Ok(new
                 {
-                    mensaje = "Login exitoso",
-                    usuario = new
+                    message = "Login successful",
+                    user = new
                     {
-                        id = usuario.idUsuario,
-                        username = usuario.username,
-                        nombre = usuario.Empleado.nombre,
-                        email = usuario.Empleado.email,
-                        rol = usuario.Empleado.Rol.nombre,
-                        esSupervisor = usuario.Empleado.Supervisor != null,
-                        departamento = usuario.Empleado.Departamento.nombre
+                        id = user.UserId,
+                        username = user.Username,
+                        name = user.Employee.Name,
+                        email = user.Employee.Email,
+                        role = user.Employee.Role.Name,
+                        isSupervisor = user.Employee.Supervisor != null,
+                        department = user.Employee.Department.Name
                     }
                 });
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error en login");
-                return StatusCode(500, new { mensaje = "Error interno del servidor" });
+                _logger.LogError(ex, "Error during login");
+                return StatusCode(500, new { message = "Internal server error" });
             }
         }
 
@@ -132,45 +131,45 @@ namespace fiexpress.Controllers
 
                 if (!string.IsNullOrEmpty(userId))
                 {
-                    // Registrar auditoría
-                    var auditoria = new Auditoria
+                    // Record audit log
+                    var auditLog = new AuditLog
                     {
-                        idAuditoriaUsuario = int.Parse(userId),
-                        accion = "LOGOUT",
-                        entidad_afectada = "Usuario",
-                        fecha_accion = DateTime.Now,
-                        ip = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "Unknown",
-                        descripcion = "Logout del sistema"
+                        UserId = int.Parse(userId),
+                        Action = "LOGOUT",
+                        AffectedEntity = "User",
+                        ActionDate = DateTime.Now,
+                        IpAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "Unknown",
+                        Description = "System logout"
                     };
-                    _context.Auditorias.Add(auditoria);
+                    _context.AuditLogs.Add(auditLog);
                     await _context.SaveChangesAsync();
                 }
 
                 await HttpContext.SignOutAsync("CookieAuth");
-                return Ok(new { mensaje = "Logout exitoso" });
+                return Ok(new { message = "Logout successful" });
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error en logout");
-                return StatusCode(500, new { mensaje = "Error interno del servidor" });
+                _logger.LogError(ex, "Error during logout");
+                return StatusCode(500, new { message = "Internal server error" });
             }
         }
 
-        // GET: api/auth/verificar
-        [HttpGet("verificar")]
-        public IActionResult Verificar()
+        // GET: api/auth/verify
+        [HttpGet("verify")]
+        public IActionResult Verify()
         {
             if (User.Identity?.IsAuthenticated == true)
             {
-                return Ok(new { autenticado = true });
+                return Ok(new { authenticated = true });
             }
-            return Unauthorized(new { autenticado = false });
+            return Unauthorized(new { authenticated = false });
         }
 
-        // GET: api/auth/usuario-actual
-        [HttpGet("usuario-actual")]
+        // GET: api/auth/current-user
+        [HttpGet("current-user")]
         [Authorize]
-        public async Task<IActionResult> UsuarioActual()
+        public async Task<IActionResult> CurrentUser()
         {
             try
             {
@@ -181,35 +180,35 @@ namespace fiexpress.Controllers
                     return Unauthorized();
                 }
 
-                var usuario = await _context.Usuarios
-                    .Include(u => u.Empleado)
-                        .ThenInclude(e => e.Rol)
-                    .Include(u => u.Empleado.Departamento)
-                    .Include(u => u.Empleado.Supervisor)
-                    .FirstOrDefaultAsync(u => u.idUsuario == int.Parse(userId));
+                var user = await _context.Users
+                    .Include(u => u.Employee)
+                        .ThenInclude(e => e.Role)
+                    .Include(u => u.Employee.Department)
+                    .Include(u => u.Employee.Supervisor)
+                    .FirstOrDefaultAsync(u => u.UserId == int.Parse(userId));
 
-                if (usuario == null)
+                if (user == null)
                 {
-                    return NotFound(new { mensaje = "Usuario no encontrado" });
+                    return NotFound(new { message = "User not found" });
                 }
 
                 return Ok(new
                 {
-                    id = usuario.idUsuario,
-                    username = usuario.username,
-                    nombre = usuario.Empleado.nombre,
-                    email = usuario.Empleado.email,
-                    telefono = usuario.Empleado.telefono,
-                    rol = usuario.Empleado.Rol.nombre,
-                    departamento = usuario.Empleado.Departamento.nombre,
-                    esSupervisor = usuario.Empleado.Supervisor != null,
-                    foto_url = usuario.Empleado.foto_url
+                    id = user.UserId,
+                    username = user.Username,
+                    name = user.Employee.Name,
+                    email = user.Employee.Email,
+                    phone = user.Employee.Phone,
+                    role = user.Employee.Role.Name,
+                    department = user.Employee.Department.Name,
+                    isSupervisor = user.Employee.Supervisor != null,
+                    photoUrl = user.Employee.PhotoUrl
                 });
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error al obtener usuario actual");
-                return StatusCode(500, new { mensaje = "Error interno del servidor" });
+                _logger.LogError(ex, "Error retrieving current user");
+                return StatusCode(500, new { message = "Internal server error" });
             }
         }
     }

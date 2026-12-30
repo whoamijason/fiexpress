@@ -1,13 +1,13 @@
 ﻿<!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gestión de Tarjetas RFID - Sistema de Fichajes</title>
+    <title>RFID Card Management - Attendance System</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
     <style>
-        /* ===== ESTILOS VISUALES (Glassmorphism Dark Consistente) ===== */
+        /* ===== VISUAL STYLES (Consistent Dark Glassmorphism) ===== */
         :root {
             --glass-bg: rgba(16, 26, 43, 0.85);
             --border-light: rgba(255, 255, 255, 0.1);
@@ -20,7 +20,7 @@
             background-color: #0f172a;
         }
 
-        /* Animaciones */
+        /* Animations */
         @keyframes fadeInUp {
             from {
                 opacity: 0;
@@ -49,7 +49,7 @@
             animation-delay: 0.3s;
         }
 
-        /* Paneles y Cards */
+        /* Panels and Cards */
         .glass-panel, .card {
             background: var(--glass-bg) !important;
             backdrop-filter: blur(10px);
@@ -67,7 +67,7 @@
             color: white !important;
         }
 
-        /* Stats Cards (Estilo Sólido Dashboard) */
+        /* Stats Cards (Solid Dashboard Style) */
         .stat-card {
             background: var(--glass-bg) !important;
             overflow: hidden;
@@ -79,7 +79,7 @@
                 border-color: rgba(255, 255, 255, 0.3) !important;
             }
 
-        /* Bordes Estadísticas */
+        /* Statistics Borders */
         .border-primary-glass {
             border-left: 4px solid #3498db !important;
         }
@@ -114,7 +114,7 @@
             letter-spacing: 1px;
         }
 
-        /* Inputs y Selects Oscuros */
+        /* Dark Inputs and Selects */
         .form-control, .input-group-text {
             background-color: rgba(255, 255, 255, 0.05) !important;
             border: 1px solid var(--border-light) !important;
@@ -132,7 +132,7 @@
                 color: rgba(255,255,255,0.4);
             }
 
-        /* Fix Select */
+        /* Select Fix */
         .form-select {
             background-color: rgba(16, 26, 43, 0.95) !important;
             border: 1px solid var(--border-light) !important;
@@ -146,7 +146,7 @@
                 padding: 10px;
             }
 
-        /* Card RFID */
+        /* RFID Card */
         .card-rfid {
             transition: transform 0.3s ease;
             background: var(--glass-bg) !important;
@@ -167,7 +167,7 @@
             box-shadow: 0 0 10px rgba(0,0,0,0.3);
         }
 
-        /* Modales */
+        /* Modals */
         .modal-content {
             background: rgba(16, 26, 43, 0.98) !important;
             backdrop-filter: blur(20px);
@@ -190,7 +190,7 @@
             font-weight: normal;
         }
 
-        /* Animación Captura */
+        /* Capture Animation */
         .capture-animation {
             animation: pulse 2s infinite;
         }
@@ -212,7 +212,7 @@
             }
         }
 
-        /* Info Card Interna */
+        /* Inner Info Card */
         .info-card-glass {
             background: rgba(0, 0, 0, 0.2) !important;
             border: 1px dashed var(--border-light);
@@ -221,28 +221,28 @@
     </style>
 </head>
 <body>
-    <!-- Vista de Gestión de Tarjetas RFID -->
+    <!-- RFID Card Management View -->
     <div class="container-fluid py-2" id="rfid-container">
 
         <!-- Header -->
         <div class="row mb-4 animate-entry">
             <div class="col-12">
                 <h2 class="mb-1 text-white">
-                    <i class="bi bi-credit-card me-2" style="color: var(--accent-color);"></i>Gestión de Tarjetas RFID
+                    <i class="bi bi-credit-card me-2" style="color: var(--accent-color);"></i>RFID Card Management
                 </h2>
-                <p class="mb-0 text-muted">Administra las tarjetas RFID asignadas a los empleados.</p>
+                <p class="mb-0 text-muted">Manage RFID cards assigned to employees.</p>
             </div>
         </div>
 
-        <!-- Estadísticas -->
+        <!-- Statistics -->
         <div class="row mb-4 animate-entry delay-1">
             <div class="col-md-3 mb-3">
                 <div class="card stat-card border-warning-glass h-100">
                     <div class="card-body p-3">
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
-                                <div class="stat-label mb-1">Activas</div>
-                                <div class="stat-value text-warning" id="stat-activas">0</div>
+                                <div class="stat-label mb-1">Active</div>
+                                <div class="stat-value text-warning" id="stat-active">0</div>
                             </div>
                             <i class="bi bi-credit-card fs-1 text-warning opacity-50"></i>
                         </div>
@@ -254,8 +254,8 @@
                     <div class="card-body p-3">
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
-                                <div class="stat-label mb-1">Asignadas</div>
-                                <div class="stat-value text-success" id="stat-con-tarjeta">0</div>
+                                <div class="stat-label mb-1">Assigned</div>
+                                <div class="stat-value text-success" id="stat-assigned">0</div>
                             </div>
                             <i class="bi bi-people fs-1 text-success opacity-50"></i>
                         </div>
@@ -267,8 +267,8 @@
                     <div class="card-body p-3">
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
-                                <div class="stat-label mb-1">Sin Tarjeta</div>
-                                <div class="stat-value text-info" id="stat-sin-tarjeta">0</div>
+                                <div class="stat-label mb-1">Without Card</div>
+                                <div class="stat-value text-info" id="stat-without-card">0</div>
                             </div>
                             <i class="bi bi-person-plus fs-1 text-info opacity-50"></i>
                         </div>
@@ -280,8 +280,8 @@
                     <div class="card-body p-3">
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
-                                <div class="stat-label mb-1">Inactivas</div>
-                                <div class="stat-value text-secondary" id="stat-inactivas">0</div>
+                                <div class="stat-label mb-1">Inactive</div>
+                                <div class="stat-value text-secondary" id="stat-inactive">0</div>
                             </div>
                             <i class="bi bi-slash-circle fs-1 text-secondary opacity-50"></i>
                         </div>
@@ -290,30 +290,30 @@
             </div>
         </div>
 
-        <!-- Barra de búsqueda y acciones -->
+        <!-- Search and Action Bar -->
         <div class="card mb-4 animate-entry delay-2">
             <div class="card-body p-3">
                 <div class="row g-3 align-items-center">
                     <div class="col-md-6">
                         <div class="input-group">
                             <span class="input-group-text border-end-0"><i class="bi bi-search text-muted"></i></span>
-                            <input type="text" class="form-control border-start-0 ps-0" id="input-buscar" placeholder="Buscar por código RFID, empleado...">
+                            <input type="text" class="form-control border-start-0 ps-0" id="input-search" placeholder="Search by RFID code, employee...">
                         </div>
                     </div>
                     <div class="col-md-3">
-                        <select class="form-select" id="select-estado">
-                            <option value="">Estado: Todos</option>
-                            <option value="activo">Activas</option>
-                            <option value="inactivo">Inactivas</option>
+                        <select class="form-select" id="select-status">
+                            <option value="">Status: All</option>
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
                         </select>
                     </div>
                     <div class="col-md-3 text-end">
                         <div class="btn-group w-100 shadow-sm">
-                            <button class="btn btn-warning fw-bold text-dark" onclick="RFIDModule.abrirModalNuevo()">
-                                <i class="bi bi-plus-lg me-1"></i> Asignar
+                            <button class="btn btn-warning fw-bold text-dark" onclick="RFIDModule.openNewModal()">
+                                <i class="bi bi-plus-lg me-1"></i> Assign
                             </button>
-                            <button class="btn btn-outline-info fw-bold" onclick="RFIDModule.iniciarModoCaptura()">
-                                <i class="bi bi-wifi me-1"></i> Leer
+                            <button class="btn btn-outline-info fw-bold" onclick="RFIDModule.startCaptureMode()">
+                                <i class="bi bi-wifi me-1"></i> Scan
                             </button>
                         </div>
                     </div>
@@ -321,50 +321,50 @@
             </div>
         </div>
 
-        <!-- Lista de tarjetas RFID -->
-        <div class="row g-3 animate-entry delay-3" id="lista-tarjetas">
+        <!-- RFID Cards List -->
+        <div class="row g-3 animate-entry delay-3" id="cards-list">
             <div class="col-12 text-center py-5">
                 <div class="spinner-border text-warning" role="status"></div>
-                <p class="text-muted mt-2">Cargando tarjetas RFID...</p>
+                <p class="text-muted mt-2">Loading RFID cards...</p>
             </div>
         </div>
     </div>
 
-    <!-- Modal Lectura de Tarjeta Nueva -->
-    <div class="modal fade" id="modalCapturaRFID" tabindex="-1">
+    <!-- New Card Scan Modal -->
+    <div class="modal fade" id="captureRfidModal" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title text-white">
-                        <i class="bi bi-wifi text-info me-2"></i>Lectura de Tarjeta
+                        <i class="bi bi-wifi text-info me-2"></i>Card Scan
                     </h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body text-center py-4">
-                    <div id="estado-captura">
+                    <div id="capture-status">
                         <div class="capture-animation mb-4">
                             <i class="bi bi-credit-card fs-1 text-info"></i>
                         </div>
-                        <h5 class="text-white">Modo de Captura Activado</h5>
-                        <p class="text-muted mb-4">Acerca una tarjeta <strong>no registrada</strong> al lector RFID</p>
+                        <h5 class="text-white">Capture Mode Enabled</h5>
+                        <p class="text-muted mb-4">Hold an <strong>unregistered</strong> card near the RFID reader</p>
 
                         <div class="progress" style="height: 6px;">
-                            <div class="progress-bar bg-info" id="progress-captura" style="width: 0%"></div>
+                            <div class="progress-bar bg-info" id="capture-progress" style="width: 0%"></div>
                         </div>
-                        <small class="text-muted mt-2 d-block">Tiempo restante: 30s</small>
+                        <small class="text-muted mt-2 d-block">Time remaining: 30s</small>
                     </div>
 
-                    <div id="resultado-captura" style="display:none;" class="animate__animated animate__fadeIn">
+                    <div id="capture-result" style="display:none;" class="animate__animated animate__fadeIn">
                         <div class="alert alert-success bg-success bg-opacity-10 border-success border-opacity-25 text-white">
-                            <h5><i class="bi bi-check-circle-fill me-2"></i>¡Tarjeta Detectada!</h5>
-                            <code id="codigo-capturado" class="fs-4 d-block mt-2 p-2 rounded bg-black bg-opacity-25 border border-success border-opacity-25 text-success">-</code>
+                            <h5><i class="bi bi-check-circle-fill me-2"></i>Card Detected!</h5>
+                            <code id="captured-code" class="fs-4 d-block mt-2 p-2 rounded bg-black bg-opacity-25 border border-success border-opacity-25 text-success">-</code>
                         </div>
                         <div class="d-grid gap-2 mt-4">
-                            <button class="btn btn-success fw-bold" onclick="RFIDModule.usarCodigoParaAsignar()">
-                                <i class="bi bi-check-lg me-2"></i>Usar este Código
+                            <button class="btn btn-success fw-bold" onclick="RFIDModule.useCodeToAssign()">
+                                <i class="bi bi-check-lg me-2"></i>Use This Code
                             </button>
-                            <button class="btn btn-outline-light" onclick="RFIDModule.copiarCodigo()">
-                                <i class="bi bi-clipboard me-2"></i>Copiar
+                            <button class="btn btn-outline-light" onclick="RFIDModule.copyCode()">
+                                <i class="bi bi-clipboard me-2"></i>Copy
                             </button>
                         </div>
                     </div>
@@ -373,104 +373,104 @@
         </div>
     </div>
 
-    <!-- Modal Asignar Tarjeta RFID -->
-    <div class="modal fade" id="modalAsignarRFID" tabindex="-1">
+    <!-- Assign RFID Card Modal -->
+    <div class="modal fade" id="assignRfidModal" tabindex="-1">
         <div class="modal-dialog modal-lg modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title text-white">
-                        <i class="bi bi-credit-card text-warning me-2"></i>Asignar Tarjeta
+                        <i class="bi bi-credit-card text-warning me-2"></i>Assign Card
                     </h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    <form id="formAsignarRFID">
-                        <!-- Paso 1: Empleado -->
+                    <form id="assignRfidForm">
+                        <!-- Step 1: Employee -->
                         <div class="mb-4">
-                            <label class="form-label text-warning small text-uppercase fw-bold ls-1 mb-2">1. Seleccionar Empleado</label>
+                            <label class="form-label text-warning small text-uppercase fw-bold ls-1 mb-2">1. Select Employee</label>
                             <div class="input-group mb-2">
                                 <span class="input-group-text"><i class="bi bi-search"></i></span>
-                                <input type="text" class="form-control" id="buscarEmpleado" placeholder="Filtrar lista...">
+                                <input type="text" class="form-control" id="searchEmployee" placeholder="Filter list...">
                             </div>
-                            <select class="form-select border-secondary" id="selEmpleado" required size="5" style="min-height: 120px;">
-                                <option value="">Seleccione...</option>
+                            <select class="form-select border-secondary" id="selectEmployee" required size="5" style="min-height: 120px;">
+                                <option value="">Select...</option>
                             </select>
                             <div class="mt-2 d-flex justify-content-between small text-muted">
-                                <span><i class="bi bi-info-circle me-1"></i>Empleados activos sin tarjeta</span>
-                                <span id="contadorEmpleados">0 disponibles</span>
+                                <span><i class="bi bi-info-circle me-1"></i>Active employees without a card</span>
+                                <span id="employeesCount">0 available</span>
                             </div>
                         </div>
 
-                        <!-- Info Empleado -->
-                        <div class="info-card-glass p-3 mb-4" id="info-empleado" style="display: none;">
+                        <!-- Employee Info -->
+                        <div class="info-card-glass p-3 mb-4" id="employee-info" style="display: none;">
                             <h6 class="text-info mb-2 small text-uppercase fw-bold">
-                                <i class="bi bi-person-check me-2"></i>Seleccionado
+                                <i class="bi bi-person-check me-2"></i>Selected
                             </h6>
                             <div class="row g-2 small">
-                                <div class="col-md-6"><span class="text-muted">Nombre:</span> <span class="text-white fw-bold ms-1" id="info-nombre">-</span></div>
+                                <div class="col-md-6"><span class="text-muted">Name:</span> <span class="text-white fw-bold ms-1" id="info-name">-</span></div>
                                 <div class="col-md-6"><span class="text-muted">Email:</span> <span class="text-white ms-1" id="info-email">-</span></div>
-                                <div class="col-md-6"><span class="text-muted">Depto:</span> <span class="text-white ms-1" id="info-departamento">-</span></div>
-                                <div class="col-md-6"><span class="text-muted">Rol:</span> <span class="text-white ms-1" id="info-rol">-</span></div>
-                                <div class="col-12"><span class="text-muted">Código:</span> <span class="text-white font-monospace ms-1" id="info-codigo">-</span></div>
+                                <div class="col-md-6"><span class="text-muted">Dept:</span> <span class="text-white ms-1" id="info-department">-</span></div>
+                                <div class="col-md-6"><span class="text-muted">Role:</span> <span class="text-white ms-1" id="info-role">-</span></div>
+                                <div class="col-12"><span class="text-muted">Code:</span> <span class="text-white font-monospace ms-1" id="info-code">-</span></div>
                             </div>
                         </div>
 
-                        <!-- Paso 2: Código -->
+                        <!-- Step 2: Code -->
                         <div class="mb-3">
-                            <label class="form-label text-warning small text-uppercase fw-bold ls-1 mb-2">2. Código RFID</label>
+                            <label class="form-label text-warning small text-uppercase fw-bold ls-1 mb-2">2. RFID Code</label>
                             <div class="input-group">
                                 <span class="input-group-text"><i class="bi bi-upc-scan"></i></span>
-                                <input type="text" class="form-control font-monospace" id="inputCodigoRFID" maxlength="50" placeholder="Ej: A1B2C3D4" required>
-                                <button class="btn btn-outline-info" type="button" onclick="RFIDModule.iniciarModoCaptura()">
-                                    <i class="bi bi-wifi me-2"></i>Leer
+                                <input type="text" class="form-control font-monospace" id="inputRfidCode" maxlength="50" placeholder="e.g., A1B2C3D4" required>
+                                <button class="btn btn-outline-info" type="button" onclick="RFIDModule.startCaptureMode()">
+                                    <i class="bi bi-wifi me-2"></i>Scan
                                 </button>
                             </div>
                         </div>
                     </form>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-outline-light border-0" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="button" class="btn btn-warning text-dark fw-bold px-4" id="btnAsignar" onclick="RFIDModule.asignarTarjeta()">
-                        <span id="btnAsignarText"><i class="bi bi-check-lg me-2"></i>Asignar</span>
-                        <span id="btnAsignarSpinner" class="spinner-border spinner-border-sm d-none"></span>
+                    <button type="button" class="btn btn-outline-light border-0" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-warning text-dark fw-bold px-4" id="btnAssign" onclick="RFIDModule.assignCard()">
+                        <span id="btnAssignText"><i class="bi bi-check-lg me-2"></i>Assign</span>
+                        <span id="btnAssignSpinner" class="spinner-border spinner-border-sm d-none"></span>
                     </button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Modal Editar Tarjeta RFID -->
-    <div class="modal fade" id="modalEditarRFID" tabindex="-1">
+    <!-- Edit RFID Card Modal -->
+    <div class="modal fade" id="editRfidModal" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title text-white">
-                        <i class="bi bi-pencil-square me-2 text-warning"></i>Editar Tarjeta
+                        <i class="bi bi-pencil-square me-2 text-warning"></i>Edit Card
                     </h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    <form id="formEditarRFID">
-                        <input type="hidden" id="editTarjetaId">
+                    <form id="editRfidForm">
+                        <input type="hidden" id="editCardId">
                         <div class="mb-3">
-                            <label class="form-label text-white">Código RFID *</label>
-                            <input type="text" class="form-control font-monospace" id="editCodigoRFID" maxlength="50" required>
+                            <label class="form-label text-white">RFID Code *</label>
+                            <input type="text" class="form-control font-monospace" id="editRfidCode" maxlength="50" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label text-white">Empleado Asignado</label>
-                            <input type="text" class="form-control bg-dark bg-opacity-50" id="editEmpleadoNombre" readonly>
+                            <label class="form-label text-white">Assigned Employee</label>
+                            <input type="text" class="form-control bg-dark bg-opacity-50" id="editEmployeeName" readonly>
                         </div>
                         <div class="form-check form-switch p-2 border border-secondary border-opacity-25 rounded bg-dark bg-opacity-25">
-                            <input class="form-check-input ms-0 me-2" type="checkbox" id="editActivo">
-                            <label class="form-check-label text-white" for="editActivo">Tarjeta Activa</label>
+                            <input class="form-check-input ms-0 me-2" type="checkbox" id="editActive">
+                            <label class="form-check-label text-white" for="editActive">Active Card</label>
                         </div>
                     </form>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-outline-light border-0" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="button" class="btn btn-primary px-4" id="btnGuardar" onclick="RFIDModule.guardarEdicion()">
-                        <span id="btnGuardarText"><i class="bi bi-check-lg me-2"></i>Guardar</span>
-                        <span id="btnGuardarSpinner" class="spinner-border spinner-border-sm d-none"></span>
+                    <button type="button" class="btn btn-outline-light border-0" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary px-4" id="btnSave" onclick="RFIDModule.saveEdit()">
+                        <span id="btnSaveText"><i class="bi bi-check-lg me-2"></i>Save</span>
+                        <span id="btnSaveSpinner" class="spinner-border spinner-border-sm d-none"></span>
                     </button>
                 </div>
             </div>
@@ -480,18 +480,18 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
     <script>
-        // MÓDULO RFID - Lógica Preservada
+        // RFID MODULE - Logic Preserved
         window.RFIDModule = (function () {
             'use strict';
 
             const state = {
-                tarjetas: [],
-                empleadosSinTarjeta: [],
-                modalAsignar: null,
-                modalEditar: null,
-                modalCaptura: null,
-                capturaInterval: null,
-                capturaProgress: 0
+                cards: [],
+                employeesWithoutCard: [],
+                assignModal: null,
+                editModal: null,
+                captureModal: null,
+                captureInterval: null,
+                captureProgress: 0
             };
 
             async function apiCall(url, options = {}) {
@@ -501,52 +501,52 @@
                     return await response.json();
                 } catch (error) {
                     console.error('API Error:', error);
-                    mostrarAlerta(error.message, 'danger');
+                    showAlert(error.message, 'danger');
                     throw error;
                 }
             }
 
-            async function cargarTarjetas() {
+            async function loadCards() {
                 try {
-                    state.tarjetas = await apiCall('/api/rfid?incluirInactivos=true');
-                    actualizarEstadisticas();
-                    renderizarTarjetas();
+                    state.cards = await apiCall('/api/rfid?includeInactive=true');
+                    updateStatistics();
+                    renderCards();
                 } catch (e) {
-                    document.getElementById('lista-tarjetas').innerHTML = `<div class="col-12 text-center text-danger">Error al cargar tarjetas</div>`;
+                    document.getElementById('cards-list').innerHTML = `<div class="col-12 text-center text-danger">Error loading cards</div>`;
                 }
             }
 
-            async function cargarEmpleadosSinTarjeta() {
-                try { state.empleadosSinTarjeta = await apiCall('/api/rfid/empleados-sin-tarjeta'); }
-                catch (e) { state.empleadosSinTarjeta = []; }
+            async function loadEmployeesWithoutCard() {
+                try { state.employeesWithoutCard = await apiCall('/api/rfid/employees-without-card'); }
+                catch (e) { state.employeesWithoutCard = []; }
             }
 
-            function llenarSelectEmpleados() {
-                const sel = document.getElementById('selEmpleado');
-                const cnt = document.getElementById('contadorEmpleados');
+            function populateEmployeesSelect() {
+                const sel = document.getElementById('selectEmployee');
+                const cnt = document.getElementById('employeesCount');
                 if (!sel) return;
 
-                sel.innerHTML = '<option value="">Seleccione...</option>';
+                sel.innerHTML = '<option value="">Select...</option>';
                 let c = 0;
-                state.empleadosSinTarjeta.forEach(emp => {
+                state.employeesWithoutCard.forEach(emp => {
                     const opt = document.createElement('option');
-                    opt.value = emp.idEmpleado;
-                    opt.textContent = `${emp.codigo_empleado} - ${emp.nombre}`;
-                    opt.dataset.nombre = emp.nombre;
+                    opt.value = emp.employeeId;
+                    opt.textContent = `${emp.employeeCode} - ${emp.name}`;
+                    opt.dataset.name = emp.name;
                     opt.dataset.email = emp.email;
-                    opt.dataset.departamento = emp.departamento;
-                    opt.dataset.rol = emp.rol;
-                    opt.dataset.codigo = emp.codigo_empleado;
+                    opt.dataset.department = emp.department;
+                    opt.dataset.role = emp.role || '-';
+                    opt.dataset.code = emp.employeeCode;
                     sel.appendChild(opt);
                     c++;
                 });
-                if (cnt) cnt.textContent = c + " disponibles";
+                if (cnt) cnt.textContent = c + " available";
             }
 
-            function configurarBusquedaEmpleados() {
-                const inp = document.getElementById('buscarEmpleado');
-                const sel = document.getElementById('selEmpleado');
-                const cnt = document.getElementById('contadorEmpleados');
+            function configureEmployeeSearch() {
+                const inp = document.getElementById('searchEmployee');
+                const sel = document.getElementById('selectEmployee');
+                const cnt = document.getElementById('employeesCount');
 
                 if (!inp) return;
                 inp.oninput = function () {
@@ -558,62 +558,62 @@
                         opt.style.display = match ? '' : 'none';
                         if (match) c++;
                     });
-                    if (cnt) cnt.textContent = c + " disponibles";
+                    if (cnt) cnt.textContent = c + " available";
                 };
                 inp.value = '';
             }
 
-            function actualizarEstadisticas() {
-                const total = state.tarjetas.length;
-                const activas = state.tarjetas.filter(t => t.activo).length;
-                const conTarjeta = [...new Set(state.tarjetas.filter(t => t.activo).map(t => t.empleado?.idEmpleado))].length;
-                const sinTarjeta = state.empleadosSinTarjeta.length;
+            function updateStatistics() {
+                const total = state.cards.length;
+                const active = state.cards.filter(c => c.active).length;
+                const assigned = [...new Set(state.cards.filter(c => c.active).map(c => c.employee?.employeeId))].length;
+                const withoutCard = state.employeesWithoutCard.length;
 
                 const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-                setText('stat-activas', activas);
-                setText('stat-con-tarjeta', conTarjeta);
-                setText('stat-sin-tarjeta', sinTarjeta);
-                setText('stat-inactivas', total - activas);
+                setText('stat-active', active);
+                setText('stat-assigned', assigned);
+                setText('stat-without-card', withoutCard);
+                setText('stat-inactive', total - active);
             }
 
-            // --- RENDERIZADO ---
-            function renderizarTarjetas(lista = state.tarjetas) {
-                const container = document.getElementById('lista-tarjetas');
-                if (lista.length === 0) {
-                    container.innerHTML = `<div class="col-12 text-center text-muted py-5">No hay tarjetas RFID</div>`;
+            // --- RENDERING ---
+            function renderCards(list = state.cards) {
+                const container = document.getElementById('cards-list');
+                if (list.length === 0) {
+                    container.innerHTML = `<div class="col-12 text-center text-muted py-5">No RFID cards found</div>`;
                     return;
                 }
 
-                container.innerHTML = lista.map(t => `
+                container.innerHTML = list.map(card => `
                         <div class="col-md-6 col-lg-4 col-xl-3">
-                            <div class="card card-rfid h-100 ${!t.activo ? 'opacity-75' : ''}">
+                            <div class="card card-rfid h-100 ${!card.active ? 'opacity-75' : ''}">
                                 <div class="card-body d-flex flex-column">
                                     <div class="d-flex align-items-center mb-3">
-                                        <img src="${t.empleado?.foto_url || ''}" class="avatar rounded-circle me-3"
-                                             onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(t.empleado?.nombre || 'User')}&background=random&color=fff'">
+                                        <img src="${card.employee?.photoUrl || ''}" class="avatar rounded-circle me-3"
+                                             onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(card.employee?.name || 'User')}&background=random&color=fff'">
                                         <div class="overflow-hidden">
-                                            <h6 class="card-title mb-0 fw-bold text-white text-truncate">${t.empleado?.nombre || 'Sin Asignar'}</h6>
-                                            <small class="text-muted text-truncate d-block">${t.empleado?.departamento || 'N/A'}</small>
+                                            <h6 class="card-title mb-0 fw-bold text-white text-truncate">${card.employee?.name || 'Unassigned'}</h6>
+                                            <small class="text-muted text-truncate d-block">${card.employee?.department || 'N/A'}</small>
                                         </div>
                                     </div>
 
                                     <div class="mb-3 text-center">
-                                        <code class="d-block p-2 rounded bg-black bg-opacity-25 text-info border border-info border-opacity-25">${t.codigo_rfid}</code>
+                                        <code class="d-block p-2 rounded bg-black bg-opacity-25 text-info border border-info border-opacity-25">${card.rfidCode}</code>
                                     </div>
 
                                     <div class="small text-muted mb-3 border-top border-secondary border-opacity-25 pt-2 flex-grow-1">
-                                        <div class="d-flex justify-content-between mb-1"><span>Asignada:</span> <span class="text-white">${new Date(t.fecha_asignacion).toLocaleDateString()}</span></div>
+                                        <div class="d-flex justify-content-between mb-1"><span>Assigned:</span> <span class="text-white">${new Date(card.assignedDate).toLocaleDateString('en-US')}</span></div>
                                         <div class="d-flex justify-content-between">
-                                            <span>Estado:</span>
-                                            <span class="badge ${t.activo ? 'bg-success' : 'bg-secondary'} bg-opacity-75">${t.activo ? 'Activa' : 'Inactiva'}</span>
+                                            <span>Status:</span>
+                                            <span class="badge ${card.active ? 'bg-success' : 'bg-secondary'} bg-opacity-75">${card.active ? 'Active' : 'Inactive'}</span>
                                         </div>
                                     </div>
 
                                     <div class="btn-group w-100 mt-auto shadow-sm">
-                                        <button class="btn btn-sm btn-outline-primary" onclick="RFIDModule.editarTarjeta(${t.idRfid})"><i class="bi bi-pencil"></i></button>
-                                        ${t.activo ?
-                        `<button class="btn btn-sm btn-outline-danger" onclick="RFIDModule.cambiarEstado(${t.idRfid}, false, '${t.empleado?.nombre}')"><i class="bi bi-power"></i></button>` :
-                        `<button class="btn btn-sm btn-outline-success" onclick="RFIDModule.cambiarEstado(${t.idRfid}, true, '${t.empleado?.nombre}')"><i class="bi bi-check-lg"></i></button>`}
+                                        <button class="btn btn-sm btn-outline-primary" onclick="RFIDModule.editCard(${card.rfidCardId})"><i class="bi bi-pencil"></i></button>
+                                        ${card.active ?
+                        `<button class="btn btn-sm btn-outline-danger" onclick="RFIDModule.toggleStatus(${card.rfidCardId}, false, '${card.employee?.name}')"><i class="bi bi-power"></i></button>` :
+                        `<button class="btn btn-sm btn-outline-success" onclick="RFIDModule.toggleStatus(${card.rfidCardId}, true, '${card.employee?.name}')"><i class="bi bi-check-lg"></i></button>`}
                                     </div>
                                 </div>
                             </div>
@@ -621,140 +621,142 @@
                     `).join('');
             }
 
-            // --- MODALES ---
-            async function abrirModalNuevo() {
-                await cargarEmpleadosSinTarjeta();
-                document.getElementById('formAsignarRFID').reset();
-                document.getElementById('info-empleado').style.display = 'none';
+            // --- MODALS ---
+            async function openNewModal() {
+                await loadEmployeesWithoutCard();
+                document.getElementById('assignRfidForm').reset();
+                document.getElementById('employee-info').style.display = 'none';
 
-                llenarSelectEmpleados();
-                configurarBusquedaEmpleados();
+                populateEmployeesSelect();
+                configureEmployeeSearch();
 
-                const sel = document.getElementById('selEmpleado');
+                const sel = document.getElementById('selectEmployee');
                 sel.onchange = function () {
                     const opt = this.options[this.selectedIndex];
                     if (opt.value) {
-                        document.getElementById('info-nombre').textContent = opt.dataset.nombre;
+                        document.getElementById('info-name').textContent = opt.dataset.name;
                         document.getElementById('info-email').textContent = opt.dataset.email;
-                        document.getElementById('info-departamento').textContent = opt.dataset.departamento;
-                        document.getElementById('info-rol').textContent = opt.dataset.rol;
-                        document.getElementById('info-codigo').textContent = opt.dataset.codigo;
-                        document.getElementById('info-empleado').style.display = 'block';
-                        document.getElementById('buscarEmpleado').value = opt.dataset.nombre;
+                        document.getElementById('info-department').textContent = opt.dataset.department;
+                        document.getElementById('info-role').textContent = opt.dataset.role;
+                        document.getElementById('info-code').textContent = opt.dataset.code;
+                        document.getElementById('employee-info').style.display = 'block';
+                        document.getElementById('searchEmployee').value = opt.dataset.name;
                     } else {
-                        document.getElementById('info-empleado').style.display = 'none';
-                        document.getElementById('buscarEmpleado').value = '';
+                        document.getElementById('employee-info').style.display = 'none';
+                        document.getElementById('searchEmployee').value = '';
                     }
                 };
 
-                if (!state.modalAsignar) state.modalAsignar = new bootstrap.Modal(document.getElementById('modalAsignarRFID'));
-                state.modalAsignar.show();
-                setTimeout(() => document.getElementById('buscarEmpleado').focus(), 500);
+                if (!state.assignModal) state.assignModal = new bootstrap.Modal(document.getElementById('assignRfidModal'));
+                state.assignModal.show();
+                setTimeout(() => document.getElementById('searchEmployee').focus(), 500);
             }
 
-            async function asignarTarjeta() {
-                const form = document.getElementById('formAsignarRFID');
+            async function assignCard() {
+                const form = document.getElementById('assignRfidForm');
                 if (!form.checkValidity()) { form.reportValidity(); return; }
 
-                const empId = document.getElementById('selEmpleado').value;
-                const rfid = document.getElementById('inputCodigoRFID').value.trim();
-                if (!empId || !rfid) { mostrarAlerta('Campos incompletos', 'warning'); return; }
+                const empId = document.getElementById('selectEmployee').value;
+                const rfid = document.getElementById('inputRfidCode').value.trim();
+                if (!empId || !rfid) { showAlert('Incomplete fields', 'warning'); return; }
 
-                if (state.tarjetas.some(t => t.codigo_rfid === rfid && t.activo)) {
-                    mostrarAlerta('Código RFID ya en uso', 'warning'); return;
+                if (state.cards.some(c => c.rfidCode === rfid && c.active)) {
+                    showAlert('RFID code is already in use', 'warning'); return;
                 }
 
-                toggleBtn('btnAsignar', true);
+                toggleBtn('btnAssign', true);
                 try {
-                    await apiCall('/api/rfid', { method: 'POST', body: JSON.stringify({ CodigoRfid: rfid, IdEmpleado: parseInt(empId) }) });
-                    mostrarAlerta('Asignada correctamente', 'success');
-                    state.modalAsignar.hide();
-                    await Promise.all([cargarTarjetas(), cargarEmpleadosSinTarjeta()]);
-                } catch (e) { } finally { toggleBtn('btnAsignar', false); }
+                    await apiCall('/api/rfid', { method: 'POST', body: JSON.stringify({ rfidCode: rfid, employeeId: parseInt(empId) }) });
+                    showAlert('Assigned successfully', 'success');
+                    state.assignModal.hide();
+                    await Promise.all([loadCards(), loadEmployeesWithoutCard()]);
+                } catch (e) { } finally { toggleBtn('btnAssign', false); }
             }
 
-            // --- CAPTURA ---
-            async function iniciarModoCaptura() {
+            // --- CAPTURE ---
+            async function startCaptureMode() {
                 try {
                     await apiCall('/api/rfid/capture/start', { method: 'POST', body: JSON.stringify({ duration: 30 }) });
-                    if (!state.modalCaptura) state.modalCaptura = new bootstrap.Modal(document.getElementById('modalCapturaRFID'));
+                    if (!state.captureModal) state.captureModal = new bootstrap.Modal(document.getElementById('captureRfidModal'));
 
-                    document.getElementById('estado-captura').style.display = 'block';
-                    document.getElementById('resultado-captura').style.display = 'none';
-                    document.getElementById('progress-captura').style.width = '0%';
-                    state.capturaProgress = 0;
-                    state.modalCaptura.show();
+                    document.getElementById('capture-status').style.display = 'block';
+                    document.getElementById('capture-result').style.display = 'none';
+                    document.getElementById('capture-progress').style.width = '0%';
+                    state.captureProgress = 0;
+                    state.captureModal.show();
 
-                    if (state.capturaInterval) clearInterval(state.capturaInterval);
-                    state.capturaInterval = setInterval(async () => {
-                        state.capturaProgress += 6.6;
-                        document.getElementById('progress-captura').style.width = Math.min(state.capturaProgress, 100) + '%';
+                    if (state.captureInterval) clearInterval(state.captureInterval);
+                    state.captureInterval = setInterval(async () => {
+                        state.captureProgress += 6.6;
+                        document.getElementById('capture-progress').style.width = Math.min(state.captureProgress, 100) + '%';
                         try {
                             const res = await apiCall('/api/rfid/capture/result');
                             if (res.rfid) {
-                                clearInterval(state.capturaInterval);
-                                document.getElementById('codigo-capturado').textContent = res.rfid;
-                                document.getElementById('estado-captura').style.display = 'none';
-                                document.getElementById('resultado-captura').style.display = 'block';
+                                clearInterval(state.captureInterval);
+                                document.getElementById('captured-code').textContent = res.rfid;
+                                document.getElementById('capture-status').style.display = 'none';
+                                document.getElementById('capture-result').style.display = 'block';
                             }
                         } catch (e) { }
-                        if (state.capturaProgress >= 100) clearInterval(state.capturaInterval);
+                        if (state.captureProgress >= 100) clearInterval(state.captureInterval);
                     }, 2000);
                 } catch (e) { }
             }
 
-            function copiarCodigo() {
-                const txt = document.getElementById('codigo-capturado').textContent;
+            function copyCode() {
+                const txt = document.getElementById('captured-code').textContent;
                 navigator.clipboard.writeText(txt);
-                mostrarAlerta('Copiado', 'success');
+                showAlert('Copied', 'success');
             }
 
-            function usarCodigoParaAsignar() {
-                const code = document.getElementById('codigo-capturado').textContent;
-                state.modalCaptura.hide();
-                abrirModalNuevo();
-                setTimeout(() => document.getElementById('inputCodigoRFID').value = code, 500);
+            function useCodeToAssign() {
+                const code = document.getElementById('captured-code').textContent;
+                state.captureModal.hide();
+                openNewModal();
+                setTimeout(() => document.getElementById('inputRfidCode').value = code, 500);
             }
 
-            // --- EDICION ---
-            async function editarTarjeta(id) {
-                const t = state.tarjetas.find(x => x.idRfid === id);
-                if (!t) return;
-                document.getElementById('editTarjetaId').value = t.idRfid;
-                document.getElementById('editCodigoRFID').value = t.codigo_rfid;
-                document.getElementById('editEmpleadoNombre').value = t.empleado?.nombre || 'N/A';
-                document.getElementById('editActivo').checked = t.activo;
+            // --- EDITING ---
+            async function editCard(id) {
+                const card = state.cards.find(x => x.rfidCardId === id);
+                if (!card) return;
+                document.getElementById('editCardId').value = card.rfidCardId;
+                document.getElementById('editRfidCode').value = card.rfidCode;
+                document.getElementById('editEmployeeName').value = card.employee?.name || 'N/A';
+                document.getElementById('editActive').checked = card.active;
 
-                if (!state.modalEditar) state.modalEditar = new bootstrap.Modal(document.getElementById('modalEditarRFID'));
-                state.modalEditar.show();
+                if (!state.editModal) state.editModal = new bootstrap.Modal(document.getElementById('editRfidModal'));
+                state.editModal.show();
             }
 
-            async function guardarEdicion() {
-                const id = document.getElementById('editTarjetaId').value;
-                const rfid = document.getElementById('editCodigoRFID').value.trim();
-                const act = document.getElementById('editActivo').checked;
-                const t = state.tarjetas.find(x => x.idRfid == id);
+            async function saveEdit() {
+                const id = document.getElementById('editCardId').value;
+                const rfid = document.getElementById('editRfidCode').value.trim();
+                const active = document.getElementById('editActive').checked;
+                const card = state.cards.find(x => x.rfidCardId == id);
 
                 if (!rfid) return;
-                toggleBtn('btnGuardar', true);
+                toggleBtn('btnSave', true);
 
                 try {
-                    await apiCall(`/api/rfid/${id}`, { method: 'PUT', body: JSON.stringify({ CodigoRfid: rfid, IdEmpleado: t.empleado.idEmpleado }) });
-                    if (act !== t.activo) {
-                        await apiCall(`/api/rfid/${id}/${act ? 'activar' : 'desactivar'}`, { method: act ? 'PUT' : 'DELETE' });
+                    await apiCall(`/api/rfid/${id}`, { method: 'PUT', body: JSON.stringify({ rfidCode: rfid, employeeId: card.employee.employeeId }) });
+                    if (active !== card.active) {
+                        const statusUrl = active ? `/api/rfid/${id}/activate` : `/api/rfid/${id}`;
+                        await apiCall(statusUrl, { method: active ? 'PUT' : 'DELETE' });
                     }
-                    mostrarAlerta('Actualizada', 'success');
-                    state.modalEditar.hide();
-                    cargarTarjetas();
-                } catch (e) { } finally { toggleBtn('btnGuardar', false); }
+                    showAlert('Updated', 'success');
+                    state.editModal.hide();
+                    loadCards();
+                } catch (e) { } finally { toggleBtn('btnSave', false); }
             }
 
-            async function cambiarEstado(id, act, nombre) {
-                if (!confirm(`¿${act ? 'Activar' : 'Desactivar'} tarjeta de ${nombre}?`)) return;
+            async function toggleStatus(id, active, name) {
+                if (!confirm(`${active ? 'Activate' : 'Deactivate'} card for ${name}?`)) return;
                 try {
-                    await apiCall(`/api/rfid/${id}/${act ? 'activar' : ''}`, { method: act ? 'PUT' : 'DELETE' });
-                    mostrarAlerta(`Tarjeta ${act ? 'activada' : 'desactivada'}`, 'success');
-                    cargarTarjetas();
+                    const statusUrl = active ? `/api/rfid/${id}/activate` : `/api/rfid/${id}`;
+                    await apiCall(statusUrl, { method: active ? 'PUT' : 'DELETE' });
+                    showAlert(`Card ${active ? 'activated' : 'deactivated'}`, 'success');
+                    loadCards();
                 } catch (e) { }
             }
 
@@ -768,7 +770,7 @@
                 else { txt.classList.remove('d-none'); spin.classList.add('d-none'); }
             }
 
-            function mostrarAlerta(msg, type) {
+            function showAlert(msg, type) {
                 const div = document.createElement('div');
                 div.className = `alert alert-${type} position-fixed top-0 start-50 translate-middle-x mt-3 z-3`;
                 div.innerHTML = `<i class="bi bi-info-circle me-2"></i>${msg}`;
@@ -779,19 +781,19 @@
             // INIT
             async function init() {
                 if (!document.getElementById('rfid-container')) return;
-                await Promise.all([cargarTarjetas(), cargarEmpleadosSinTarjeta()]);
+                await Promise.all([loadCards(), loadEmployeesWithoutCard()]);
 
-                const search = document.getElementById('input-buscar');
-                const filter = document.getElementById('select-estado');
+                const search = document.getElementById('input-search');
+                const filter = document.getElementById('select-status');
                 const run = () => {
                     const txt = search.value.toLowerCase();
                     const st = filter.value;
-                    const res = state.tarjetas.filter(t => {
-                        const txtMatch = t.codigo_rfid.toLowerCase().includes(txt) || (t.empleado?.nombre || '').toLowerCase().includes(txt);
-                        const stMatch = st === '' ? true : (st === 'activo' ? t.activo : !t.activo);
+                    const res = state.cards.filter(c => {
+                        const txtMatch = c.rfidCode.toLowerCase().includes(txt) || (c.employee?.name || '').toLowerCase().includes(txt);
+                        const stMatch = st === '' ? true : (st === 'active' ? c.active : !c.active);
                         return txtMatch && stMatch;
                     });
-                    renderizarTarjetas(res);
+                    renderCards(res);
                 };
                 if (search) search.oninput = run;
                 if (filter) filter.onchange = run;
@@ -800,7 +802,7 @@
             if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
             else init();
 
-            return { init, abrirModalNuevo, asignarTarjeta, editarTarjeta, guardarEdicion, cambiarEstado, iniciarModoCaptura, copiarCodigo, usarCodigoParaAsignar, cargarTarjetas };
+            return { init, openNewModal, assignCard, editCard, saveEdit, toggleStatus, startCaptureMode, copyCode, useCodeToAssign, loadCards };
         })();
     </script>
 </body>

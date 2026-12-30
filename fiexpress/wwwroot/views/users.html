@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Users Management - Attendance System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        /* ===== VISUAL STYLES (Dark Glassmorphism - Stable Version) ===== */
+        :root {
+            --glass-bg: rgba(16, 26, 43, 0.85);
+            --border-light: rgba(255, 255, 255, 0.1);
+            --text-muted: #bdc3c7;
+            --accent-color: #3498db;
+        }
+
+        body {
+            color: white;
+            background-color: #0f172a; /* Fallback background */
+        }
+
+        /* === ANIMATIONS === */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-entry {
+            animation: fadeInUp 0.5s ease-out forwards;
+        }
+
+        /* Staggered delays for cards */
+        .delay-1 {
+            animation-delay: 0.1s;
+        }
+
+        .delay-2 {
+            animation-delay: 0.2s;
+        }
+
+        .delay-3 {
+            animation-delay: 0.3s;
+        }
+
+        /* === CARDS AND PANELS === */
+        .card {
+            background: var(--glass-bg) !important;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--border-light) !important;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            border-radius: 12px;
+            color: white !important;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card-header, .modal-header, .modal-footer {
+            background: rgba(255, 255, 255, 0.05) !important;
+            border-bottom: 1px solid var(--border-light) !important;
+            border-top: 1px solid var(--border-light) !important;
+            color: white !important;
+        }
+
+        /* === STATISTICS (Solid Dashboard Style) === */
+        .stat-card {
+            /* Consistent dark solid background */
+            background: var(--glass-bg) !important;
+            overflow: hidden;
+        }
+
+            .stat-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+                border-color: rgba(255, 255, 255, 0.3) !important;
+            }
+
+        /* Colored side borders (Matching Dashboard) */
+        .border-primary-glass {
+            border-left: 4px solid #3498db !important;
+        }
+
+        .border-success-glass {
+            border-left: 4px solid #2ecc71 !important;
+        }
+
+        .border-warning-glass {
+            border-left: 4px solid #f1c40f !important;
+        }
+
+        .border-info-glass {
+            border-left: 4px solid #1abc9c !important;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* === USER CARD (Hover Effect) === */
+        .card-user:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.5);
+            border-color: var(--accent-color) !important;
+        }
+
+        /* === INPUTS AND ELEMENTS === */
+        .form-control, .form-select, .input-group-text {
+            background-color: rgba(255, 255, 255, 0.05) !important;
+            border: 1px solid var(--border-light) !important;
+            color: white !important;
+        }
+
+            .form-control:focus, .form-select:focus {
+                background-color: rgba(255, 255, 255, 0.1) !important;
+                border-color: var(--accent-color) !important;
+                box-shadow: 0 0 0 0.25rem rgba(52, 152, 219, 0.25) !important;
+            }
+
+            /* Select option fix */
+            .form-select option {
+                background-color: #0f172a;
+                color: white;
+                padding: 10px;
+            }
+
+        /* Avatar */
+        .avatar {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 15px rgba(0,0,0,0.3);
+        }
+
+        /* Modals */
+        .modal-content {
+            background: rgba(16, 26, 43, 0.98) !important;
+            border: 1px solid var(--border-light);
+        }
+
+        .btn-close {
+            filter: invert(1) grayscale(100%);
+        }
+
+        .text-muted {
+            color: #94a3b8 !important;
+        }
+
+        /* Glass-style badges */
+        .badge-glass {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255,255,255,0.1);
+            font-weight: normal;
+            letter-spacing: 0.5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid py-2" id="users-container">
+
+        <!-- Header -->
+        <div class="row mb-4 animate-entry">
+            <div class="col-12">
+                <h2 class="mb-1 text-white">
+                    <i class="bi bi-person-badge me-2" style="color: var(--accent-color);"></i>Users Management
+                </h2>
+                <p class="mb-0 text-muted">Manage system users and their access permissions.</p>
+            </div>
+        </div>
+
+        <!-- Statistics (Dashboard Style) -->
+        <div class="row mb-4 animate-entry delay-1">
+            <div class="col-md-3 mb-3">
+                <div class="card stat-card border-primary-glass h-100">
+                    <div class="card-body p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="stat-label mb-1">Total Users</div>
+                                <div class="stat-value" id="stat-total">0</div>
+                            </div>
+                            <i class="bi bi-people fs-1 text-primary opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card stat-card border-success-glass h-100">
+                    <div class="card-body p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="stat-label mb-1">Active</div>
+                                <div class="stat-value text-success" id="stat-active">0</div>
+                            </div>
+                            <i class="bi bi-check-circle fs-1 text-success opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card stat-card border-warning-glass h-100">
+                    <div class="card-body p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="stat-label mb-1">Inactive</div>
+                                <div class="stat-value text-warning" id="stat-inactive">0</div>
+                            </div>
+                            <i class="bi bi-pause-circle fs-1 text-warning opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card stat-card border-info-glass h-100">
+                    <div class="card-body p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="stat-label mb-1">Without User</div>
+                                <div class="stat-value text-info" id="stat-without-user">0</div>
+                            </div>
+                            <i class="bi bi-person-plus fs-1 text-info opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search and Action Bar -->
+        <div class="card mb-4 animate-entry delay-2">
+            <div class="card-body p-3">
+                <div class="row g-3 align-items-center">
+                    <div class="col-md-6">
+                        <div class="input-group">
+                            <span class="input-group-text border-end-0"><i class="bi bi-search text-muted"></i></span>
+                            <input type="text" class="form-control border-start-0 ps-0" id="search-input" placeholder="Search by username, name, or email...">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-select" id="status-select">
+                            <option value="">Status: All</option>
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <button class="btn btn-primary w-100 fw-bold shadow-sm" onclick="UsersModule.openNewModal()">
+                            <i class="bi bi-plus-lg me-1"></i> New User
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Users List -->
+        <div class="row g-3 animate-entry delay-3" id="users-list">
+            <div class="col-12 text-center py-5">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="text-muted mt-2">Loading users...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create/Edit User Modal -->
+    <div class="modal fade" id="userModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalTitle">
+                        <i class="bi bi-person-plus me-2 text-primary"></i>New User
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="userForm">
+                        <input type="hidden" id="userId">
+
+                        <!-- Employee Selection -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-warning small text-uppercase ls-1">1. Select Employee</label>
+                            <div class="input-group mb-2">
+                                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                                <input type="text" class="form-control" id="searchEmployee" placeholder="Filter list...">
+                            </div>
+                            <select class="form-select" id="selectEmployee" required size="5" style="min-height: 120px;">
+                                <option value="">Select an employee...</option>
+                            </select>
+                            <div class="mt-2 d-flex justify-content-between small text-muted">
+                                <span><i class="bi bi-info-circle me-1"></i>Active employees without a user account</span>
+                                <span><span id="employeeCount" class="text-info fw-bold">0</span> available</span>
+                            </div>
+                        </div>
+
+                        <!-- Employee Info -->
+                        <div class="card bg-dark bg-opacity-25 border-secondary border-opacity-25 mb-4" id="employee-info" style="display: none;">
+                            <div class="card-body py-3">
+                                <div class="row g-2 small">
+                                    <div class="col-md-6"><span class="text-muted">Name:</span> <span class="text-white fw-bold ms-1" id="info-name">-</span></div>
+                                    <div class="col-md-6"><span class="text-muted">Email:</span> <span class="text-white ms-1" id="info-email">-</span></div>
+                                    <div class="col-md-6"><span class="text-muted">Dept:</span> <span class="text-white ms-1" id="info-department">-</span></div>
+                                    <div class="col-md-6"><span class="text-muted">Role:</span> <span class="text-white ms-1" id="info-role">-</span></div>
+                                    <div class="col-12"><span class="text-muted">Code:</span> <span class="text-white font-monospace ms-1" id="info-code">-</span></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Credentials -->
+                        <div class="row mb-3">
+                            <label class="form-label fw-bold text-warning small text-uppercase ls-1 mb-2">2. Credentials</label>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Username *</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-person"></i></span>
+                                    <input type="text" class="form-control" id="txtUsername" required placeholder="e.g. john.doe" minlength="3" maxlength="50">
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Password *</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-key"></i></span>
+                                    <input type="password" class="form-control" id="txtPassword" required minlength="6" maxlength="35" placeholder="******">
+                                    <button class="btn btn-outline-secondary" type="button" id="btnTogglePassword">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Status -->
+                        <div>
+                            <div class="form-check form-switch p-2 border border-secondary border-opacity-25 rounded bg-dark bg-opacity-25">
+                                <input class="form-check-input ms-0 me-2" type="checkbox" id="chkActive" checked>
+                                <label class="form-check-label" for="chkActive">Active User</label>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-light border-0" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary px-4" onclick="UsersModule.saveUser()">
+                        <i class="bi bi-check-lg me-2"></i>Save
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Change Password Modal -->
+    <div class="modal fade" id="passwordModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title text-white"><i class="bi bi-shield-lock me-2 text-warning"></i>Change Password</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="passwordForm">
+                        <input type="hidden" id="passwordUserId">
+                        <div class="mb-3">
+                            <label class="form-label">New Password *</label>
+                            <div class="input-group">
+                                <input type="password" class="form-control" id="txtNewPassword" required minlength="6" maxlength="35">
+                                <button class="btn btn-outline-secondary" type="button" id="btnToggleNewPassword">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                            <small class="text-muted mt-1 d-block"><i class="bi bi-info-circle me-1"></i>Minimum 6 characters</small>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-light border-0" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-warning text-dark fw-bold px-4" onclick="UsersModule.changePassword()">
+                        <i class="bi bi-check-lg me-2"></i>Update
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // USERS MODULE - Restored Original Functionality
+        window.UsersModule = (function () {
+            'use strict';
+
+            const state = {
+                users: [],
+                employeesWithoutUser: [],
+                modalInstance: null,
+                passwordModalInstance: null
+            };
+
+            async function apiCall(url, options = {}) {
+                try {
+                    const response = await fetch(url, { credentials: 'include', ...options });
+                    if (!response.ok) {
+                        let errMsg = `Error ${response.status}`;
+                        try {
+                            const data = await response.json();
+                            if (data.message) errMsg = data.message;
+                        } catch (e) { }
+                        throw new Error(errMsg);
+                    }
+                    return await response.json();
+                } catch (error) {
+                    console.error('API Error:', error);
+                    showAlert(error.message, 'danger');
+                    throw error;
+                }
+            }
+
+            async function init() {
+                if (!document.getElementById('users-container')) return;
+
+                // Toggle Listeners
+                document.querySelectorAll('[id^=btnToggle]').forEach(btn => {
+                    btn.addEventListener('click', function () {
+                        const inp = this.previousElementSibling;
+                        const icon = this.querySelector('i');
+                        inp.type = inp.type === 'password' ? 'text' : 'password';
+                        icon.className = inp.type === 'password' ? 'bi bi-eye' : 'bi bi-eye-slash';
+                    });
+                });
+
+                await Promise.all([loadUsers(), loadEmployeesWithoutUser()]);
+
+                // Filter Listeners
+                const search = document.getElementById('search-input');
+                const filter = document.getElementById('status-select');
+                const runFilter = () => {
+                    const txt = search.value.toLowerCase();
+                    const st = filter.value;
+                    const list = state.users.filter(u => {
+                        const txtMatch = u.username.toLowerCase().includes(txt) || (u.employee?.name || '').toLowerCase().includes(txt);
+                        const stMatch = st === '' ? true : (st === 'active' ? u.active : !u.active);
+                        return txtMatch && stMatch;
+                    });
+                    renderUsers(list);
+                };
+                if (search) search.addEventListener('input', runFilter);
+                if (filter) filter.addEventListener('change', runFilter);
+            }
+
+            async function loadUsers() {
+                try {
+                    state.users = await apiCall('/api/users?includeInactive=true');
+                    updateStatistics();
+                    renderUsers();
+                } catch (e) {
+                    document.getElementById('users-list').innerHTML = '<div class="col-12 text-danger text-center">Error loading users</div>';
+                }
+            }
+
+            async function loadEmployeesWithoutUser() {
+                try {
+                    state.employeesWithoutUser = await apiCall('/api/users/employees-without-user');
+                } catch (e) { state.employeesWithoutUser = []; }
+            }
+
+            function updateStatistics() {
+                const total = state.users.length;
+                const active = state.users.filter(u => u.active).length;
+                const inactive = total - active;
+                const withoutUser = state.employeesWithoutUser.length;
+
+                const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+                setText('stat-total', total);
+                setText('stat-active', active);
+                setText('stat-inactive', inactive);
+                setText('stat-without-user', withoutUser);
+            }
+
+            function renderUsers(list = state.users) {
+                const container = document.getElementById('users-list');
+                if (list.length === 0) {
+                    container.innerHTML = `<div class="col-12 text-center text-muted py-5">No users found</div>`;
+                    return;
+                }
+
+                container.innerHTML = list.map(user => `
+                            <div class="col-md-6 col-lg-4 col-xl-3">
+                                <div class="card card-user h-100 ${!user.active ? 'opacity-50' : ''}">
+                                    <div class="card-body text-center d-flex flex-column align-items-center position-relative">
+
+                                        <div class="position-relative mb-3 mt-2">
+                                            <img src="${user.employee?.photoUrl || ''}"
+                                                 class="avatar rounded-circle"
+                                                 onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(user.username)}&background=random&color=fff'">
+                                            <span class="position-absolute bottom-0 end-0 p-2 bg-${user.active ? 'success' : 'danger'} border border-dark rounded-circle"></span>
+                                        </div>
+
+                                        <h5 class="card-title mb-0 fw-bold text-white text-truncate" style="max-width: 100%;">${user.username}</h5>
+                                        <div class="small text-muted mb-3 text-truncate" style="max-width: 100%;">${user.employee?.name || 'Unassigned'}</div>
+
+                                        <div class="d-flex gap-2 justify-content-center mb-4 w-100 flex-wrap">
+                                            <span class="badge badge-glass text-light">
+                                                <i class="bi bi-building me-1 text-primary"></i>${user.employee?.department || 'N/A'}
+                                            </span>
+                                            <span class="badge badge-glass text-light">
+                                                <i class="bi bi-shield me-1 text-warning"></i>${user.employee?.role || 'N/A'}
+                                            </span>
+                                        </div>
+
+                                        <div class="mt-auto w-100 pt-3 border-top border-secondary border-opacity-25">
+                                            <div class="btn-group w-100 shadow-sm">
+                                                <button class="btn btn-sm btn-outline-light border-secondary border-opacity-25" onclick="UsersModule.editUser(${user.userId})" title="Edit">
+                                                    <i class="bi bi-pencil"></i>
+                                                </button>
+                                                <button class="btn btn-sm btn-outline-light border-secondary border-opacity-25" onclick="UsersModule.openPasswordModal(${user.userId})" title="Password">
+                                                    <i class="bi bi-key text-warning"></i>
+                                                </button>
+                                                ${user.active ?
+                        `<button class="btn btn-sm btn-outline-light border-secondary border-opacity-25" onclick="UsersModule.deactivateUser(${user.userId}, '${user.username}')" title="Deactivate">
+                                                    <i class="bi bi-power text-danger"></i>
+                                                </button>` :
+                        `<button class="btn btn-sm btn-outline-light border-secondary border-opacity-25" onclick="UsersModule.activateUser(${user.userId}, '${user.username}')" title="Activate">
+                                                    <i class="bi bi-check-lg text-success"></i>
+                                                </button>`
+                    }
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('');
+            }
+
+            async function openNewModal() {
+                await loadEmployeesWithoutUser();
+                document.getElementById('userForm').reset();
+                document.getElementById('userId').value = '';
+                document.getElementById('modalTitle').innerHTML = '<i class="bi bi-person-plus me-2 text-primary"></i>New User';
+                document.getElementById('chkActive').checked = true;
+                document.getElementById('employee-info').style.display = 'none';
+
+                const sel = document.getElementById('selectEmployee');
+                sel.disabled = false;
+                document.getElementById('searchEmployee').disabled = false;
+
+                populateSelect(sel);
+                configureSearch();
+
+                // Employee info listener
+                sel.onchange = function () {
+                    const opt = this.options[this.selectedIndex];
+                    if (opt.value) {
+                        document.getElementById('info-name').textContent = opt.dataset.name;
+                        document.getElementById('info-email').textContent = opt.dataset.email;
+                        document.getElementById('info-department').textContent = opt.dataset.department;
+                        document.getElementById('info-role').textContent = opt.dataset.role;
+                        document.getElementById('info-code').textContent = opt.dataset.code;
+                        document.getElementById('employee-info').style.display = 'block';
+                        // Auto username
+                        if (opt.dataset.email) document.getElementById('txtUsername').value = opt.dataset.email.split('@')[0];
+                        document.getElementById('searchEmployee').value = opt.dataset.name;
+                    } else {
+                        document.getElementById('employee-info').style.display = 'none';
+                        document.getElementById('searchEmployee').value = '';
+                    }
+                };
+
+                if (!state.modalInstance) state.modalInstance = new bootstrap.Modal(document.getElementById('userModal'));
+                state.modalInstance.show();
+                setTimeout(() => document.getElementById('searchEmployee').focus(), 500);
+            }
+
+            async function editUser(id) {
+                try {
+                    const user = await apiCall(`/api/users/${id}`);
+                    document.getElementById('userId').value = user.userId;
+                    document.getElementById('txtUsername').value = user.username;
+                    document.getElementById('txtPassword').value = '';
+                    document.getElementById('chkActive').checked = user.active;
+
+                    // Info
+                    document.getElementById('info-name').textContent = user.employee.name;
+                    document.getElementById('info-email').textContent = user.employee.email;
+                    document.getElementById('info-department').textContent = user.employee.department;
+                    document.getElementById('info-role').textContent = user.employee.role;
+                    document.getElementById('info-code').textContent = user.employee.employeeCode;
+                    document.getElementById('employee-info').style.display = 'block';
+
+                    const sel = document.getElementById('selectEmployee');
+                    sel.innerHTML = `<option value="${user.employee.employeeId}" selected>${user.employee.employeeCode} - ${user.employee.name}</option>`;
+                    sel.disabled = true;
+                    document.getElementById('searchEmployee').disabled = true;
+
+                    document.getElementById('modalTitle').innerHTML = '<i class="bi bi-pencil me-2 text-warning"></i>Edit User';
+                    if (!state.modalInstance) state.modalInstance = new bootstrap.Modal(document.getElementById('userModal'));
+                    state.modalInstance.show();
+                } catch (e) { }
+            }
+
+            function populateSelect(sel) {
+                sel.innerHTML = '<option value="">Select...</option>';
+                const counter = document.getElementById('employeeCount');
+                let count = 0;
+                state.employeesWithoutUser.forEach(e => {
+                    const opt = document.createElement('option');
+                    opt.value = e.employeeId;
+                    opt.textContent = `${e.employeeCode} - ${e.name}`;
+                    opt.dataset.name = e.name;
+                    opt.dataset.email = e.email;
+                    opt.dataset.department = e.department;
+                    opt.dataset.role = e.role;
+                    opt.dataset.code = e.employeeCode;
+                    sel.appendChild(opt);
+                    count++;
+                });
+                if (counter) counter.textContent = count;
+            }
+
+            function configureSearch() {
+                const inp = document.getElementById('searchEmployee');
+                const sel = document.getElementById('selectEmployee');
+                const counter = document.getElementById('employeeCount');
+                inp.oninput = function () {
+                    const val = this.value.toLowerCase();
+                    let c = 0;
+                    Array.from(sel.options).forEach(opt => {
+                        if (!opt.value) return;
+                        const match = opt.textContent.toLowerCase().includes(val);
+                        opt.style.display = match ? '' : 'none';
+                        if (match) c++;
+                    });
+                    if (counter) counter.textContent = c;
+                };
+                inp.value = '';
+            }
+
+            async function saveUser() {
+                const form = document.getElementById('userForm');
+                if (!form.checkValidity()) { form.reportValidity(); return; }
+
+                const id = document.getElementById('userId').value;
+                const data = {
+                    employeeId: parseInt(document.getElementById('selectEmployee').value),
+                    username: document.getElementById('txtUsername').value.trim(),
+                    password: document.getElementById('txtPassword').value
+                };
+
+                try {
+                    if (id) {
+                        await apiCall(`/api/users/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+                        // Handle active/inactive toggle separately
+                        const chk = document.getElementById('chkActive').checked;
+                        const original = state.users.find(u => u.userId == id);
+                        if (original && original.active !== chk) {
+                            await apiCall(chk ? `/api/users/${id}/activate` : `/api/users/${id}`, { method: chk ? 'PUT' : 'DELETE' });
+                        }
+                        showAlert('User updated', 'success');
+                    } else {
+                        await apiCall('/api/users', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+                        showAlert('User created', 'success');
+                    }
+                    state.modalInstance.hide();
+                    await Promise.all([loadUsers(), loadEmployeesWithoutUser()]);
+                } catch (e) { }
+            }
+
+            function openPasswordModal(id) {
+                document.getElementById('passwordUserId').value = id;
+                document.getElementById('txtNewPassword').value = '';
+                if (!state.passwordModalInstance) state.passwordModalInstance = new bootstrap.Modal(document.getElementById('passwordModal'));
+                state.passwordModalInstance.show();
+            }
+
+            async function changePassword() {
+                const id = document.getElementById('passwordUserId').value;
+                const pass = document.getElementById('txtNewPassword').value;
+                if (pass.length < 6) { showAlert('Minimum 6 characters', 'warning'); return; }
+                try {
+                    await apiCall(`/api/users/${id}/change-password`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ newPassword: pass })
+                    });
+                    showAlert('Password updated', 'success');
+                    state.passwordModalInstance.hide();
+                } catch (e) { }
+            }
+
+            async function deactivateUser(id, name) {
+                if (!confirm(`Deactivate ${name}?`)) return;
+                try {
+                    await apiCall(`/api/users/${id}`, { method: 'DELETE' });
+                    showAlert('User deactivated', 'success');
+                    await Promise.all([loadUsers(), loadEmployeesWithoutUser()]);
+                } catch (e) { }
+            }
+
+            async function activateUser(id, name) {
+                try {
+                    await apiCall(`/api/users/${id}/activate`, { method: 'PUT' });
+                    showAlert('User activated', 'success');
+                    await Promise.all([loadUsers(), loadEmployeesWithoutUser()]);
+                } catch (e) { }
+            }
+
+            function showAlert(msg, type) {
+                const div = document.createElement('div');
+                div.className = `alert alert-${type} position-fixed top-0 start-50 translate-middle-x mt-3 z-3`;
+                div.textContent = msg;
+                document.body.appendChild(div);
+                setTimeout(() => div.remove(), 3000);
+            }
+
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+            else init();
+
+            return { init, openNewModal, editUser, saveUser, openPasswordModal, changePassword, deactivateUser, activateUser };
+        })();
+    </script>
+</body>
+</html>

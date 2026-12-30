@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -8,25 +8,25 @@ namespace fiexpress.Models
     public class Supervisor
     {
         [Key]
-        public int idSupervisor { get; set; }
+        [Column("idSupervisor")]
+        public int SupervisorId { get; set; }
 
-        // ✅ CORREGIDO - minúscula "supervisor"
-        [ForeignKey("Empleado")]
+        [ForeignKey("Employee")]
         [Column("idEmpleado_supervisor")]
-        public int idEmpleado_supervisor { get; set; }
-        public Empleado Empleado { get; set; }
+        public int EmployeeId { get; set; }
+        public Employee Employee { get; set; }
 
-        // ✅ CORREGIDO - minúscula "supervisando"
-        [ForeignKey("Departamento")]
+        [ForeignKey("Department")]
         [Column("idDepartamento_supervisando")]
-        public int idDepartamento_supervisando { get; set; }
-        public Departamento Departamento { get; set; }
+        public int DepartmentId { get; set; }
+        public Department Department { get; set; }
 
-        public bool activo { get; set; }
+        [Column("activo")]
+        public bool Active { get; set; }
 
-        // Navegación
-        public ICollection<Incidencia> Incidencias { get; set; }
-        public ICollection<Permiso> Permisos { get; set; }
-        public ICollection<Justificacion> Justificaciones { get; set; }
+        // Navigation
+        public ICollection<Incident> Incidents { get; set; }
+        public ICollection<LeaveRequest> LeaveRequests { get; set; }
+        public ICollection<Justification> Justifications { get; set; }
     }
 }

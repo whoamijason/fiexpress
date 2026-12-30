@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FiExpress - Employee Portal</title>
+
+    <!-- Bootstrap and Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        /* ===== BASE VARIABLES AND STYLES (Matching Admin) ===== */
+        :root {
+            --sidebar-width: 280px;
+            --sidebar-collapsed: 80px;
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --text-light: #ecf0f1;
+            --text-muted: #bdc3c7;
+            --transition-speed: 0.3s;
+            --border-radius: 12px;
+            /* Dark Glassmorphism Variables */
+            --glass-bg: rgba(16, 26, 43, 0.85);
+            --glass-border: 1px solid rgba(255, 255, 255, 0.1);
+            --shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: url(img/image.jpg);
+            background-color: #0f172a;
+            background-position: center;
+            background-size: cover;
+            background-attachment: fixed;
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: var(--text-light);
+        }
+
+        /* Global styles for loaded views */
+        h1, h2, h3, h4, h5, h6 {
+            color: #ffffff !important;
+            font-weight: 600;
+        }
+
+        .text-muted {
+            color: #aeb6bf !important;
+        }
+
+        .card {
+            background: var(--glass-bg) !important;
+            backdrop-filter: blur(10px);
+            border: var(--glass-border) !important;
+            color: white !important;
+            box-shadow: var(--shadow);
+        }
+
+        /* ===== SIDEBAR ===== */
+        #sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: var(--sidebar-width);
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(15px);
+            border-right: var(--glass-border);
+            color: var(--text-light);
+            display: flex;
+            flex-direction: column;
+            z-index: 1000;
+            transition: all var(--transition-speed) cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: var(--shadow);
+        }
+
+        .sidebar-collapsed {
+            transform: translateX(calc(var(--sidebar-collapsed) - var(--sidebar-width)));
+        }
+
+        /* Sidebar header */
+        .sidebar-header {
+            padding: 25px 20px;
+            border-bottom: var(--glass-border);
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .logo-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            font-size: 2rem;
+            color: var(--accent-color);
+            filter: drop-shadow(0 0 10px rgba(52, 152, 219, 0.5));
+        }
+
+        .logo-text {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        /* Navigation menu */
+        .sidebar-menu {
+            flex: 1;
+            padding: 20px 0;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        .menu-section {
+            margin-bottom: 10px;
+        }
+
+        .menu-label {
+            padding: 8px 20px;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: #94a3b8;
+            letter-spacing: 1px;
+            white-space: nowrap;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            position: relative;
+            border-left: 3px solid transparent;
+            gap: 15px;
+        }
+
+            .menu-item:hover {
+                background: rgba(255, 255, 255, 0.1);
+                border-left-color: var(--accent-color);
+                padding-left: 25px;
+                color: white;
+            }
+
+            .menu-item.active {
+                background: linear-gradient(90deg, rgba(52, 152, 219, 0.2) 0%, transparent 100%);
+                border-left-color: var(--accent-color);
+                color: white;
+            }
+
+                .menu-item.active::before {
+                    content: '';
+                    position: absolute;
+                    right: 0;
+                    top: 50%;
+                    transform: translateY(-50%);
+                    width: 3px;
+                    height: 20px;
+                    background: var(--accent-color);
+                    border-radius: 2px;
+                }
+
+        .menu-icon {
+            font-size: 1.2rem;
+            min-width: 24px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .menu-item:hover .menu-icon {
+            transform: scale(1.1);
+            color: var(--accent-color);
+        }
+
+        .menu-text {
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .menu-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.1) 50%, transparent 100%);
+            margin: 15px 20px;
+        }
+
+        /* User section */
+        .user-section {
+            padding: 20px;
+            border-top: var(--glass-border);
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--accent-color), #2980b9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+            box-shadow: 0 0 10px rgba(52, 152, 219, 0.3);
+        }
+
+        .user-details {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .user-role {
+            font-size: 0.75rem;
+            color: #94a3b8;
+        }
+
+        .logout-btn {
+            background: none;
+            border: none;
+            color: #94a3b8;
+            font-size: 1.1rem;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+
+            .logout-btn:hover {
+                color: #e74c3c;
+                background: rgba(231, 76, 60, 0.1);
+                transform: scale(1.1);
+            }
+
+        /* Main content */
+        #main {
+            margin-left: var(--sidebar-width);
+            padding: 30px;
+            min-height: 100vh;
+            transition: margin-left var(--transition-speed) cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Breadcrumb */
+        .breadcrumb-container {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            border: var(--glass-border);
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .breadcrumb {
+            margin: 0;
+            background: transparent;
+        }
+
+        .breadcrumb-item a {
+            color: var(--accent-color);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .breadcrumb-item.active {
+            color: #ecf0f1;
+        }
+
+        .breadcrumb-item + .breadcrumb-item::before {
+            color: #94a3b8;
+        }
+
+        /* Mobile overlay and toggle */
+        #overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 999;
+            backdrop-filter: blur(4px);
+        }
+
+        #mobile-toggle {
+            display: none;
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1100;
+            background: var(--accent-color);
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            color: white;
+            font-size: 1.2rem;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+        }
+
+        /* Scrollbar */
+        .sidebar-menu::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .sidebar-menu::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .sidebar-menu::-webkit-scrollbar-thumb {
+            background: var(--accent-color);
+            border-radius: 10px;
+        }
+
+        /* Loader */
+        .loader {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 300px;
+        }
+
+        .spinner-border {
+            width: 3rem;
+            height: 3rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            #sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar-mobile-open {
+                transform: translateX(0);
+            }
+
+            #main {
+                margin-left: 0 !important;
+            }
+
+            #mobile-toggle {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            #overlay.show {
+                display: block;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .menu-item {
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+            .menu-item:nth-child(1) {
+                animation-delay: 0.1s;
+            }
+
+            .menu-item:nth-child(2) {
+                animation-delay: 0.2s;
+            }
+
+            .menu-item:nth-child(3) {
+                animation-delay: 0.3s;
+            }
+
+            .menu-item:nth-child(4) {
+                animation-delay: 0.4s;
+            }
+    </style>
+</head>
+<body>
+    <!-- Mobile hamburger button -->
+    <button id="mobile-toggle" class="btn">
+        <i class="bi bi-list"></i>
+    </button>
+
+    <!-- Mobile overlay -->
+    <div id="overlay"></div>
+
+    <!-- Sidebar -->
+    <div id="sidebar">
+        <!-- Header -->
+        <div class="sidebar-header">
+            <div class="logo-container">
+                <i class="bi bi-clock-history logo-icon"></i>
+                <span class="logo-text">FiExpress</span>
+            </div>
+        </div>
+
+        <!-- Navigation menu -->
+        <div class="sidebar-menu">
+            <!-- Main section -->
+            <div class="menu-section">
+                <div class="menu-label">Main</div>
+                <a href="#" class="menu-item active" data-form="employee-dashboard" data-title="Home" data-tooltip="Home">
+                    <i class="bi bi-house-door menu-icon"></i>
+                    <span class="menu-text">Home</span>
+                </a>
+                <a href="#" class="menu-item" data-form="personal-statistics" data-title="My Statistics" data-tooltip="My Statistics">
+                    <i class="bi bi-graph-up menu-icon"></i>
+                    <span class="menu-text">My Statistics</span>
+                </a>
+            </div>
+
+            <div class="menu-divider"></div>
+
+            <!-- Communication section -->
+            <div class="menu-section">
+                <div class="menu-label">Communication</div>
+                <a href="#" class="menu-item" data-form="employee-notifications" data-title="Notifications" data-tooltip="Notifications">
+                    <i class="bi bi-bell menu-icon"></i>
+                    <span class="menu-text">Notifications</span>
+                </a>
+            </div>
+
+            <div class="menu-divider"></div>
+
+            <!-- Personal management section -->
+            <div class="menu-section">
+                <div class="menu-label">Personal Management</div>
+                <a href="#" class="menu-item" data-form="employee-leave-requests" data-title="Leave Requests" data-tooltip="Leave Requests">
+                    <i class="bi bi-file-text menu-icon"></i>
+                    <span class="menu-text">Leave Requests</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- User section -->
+        <div class="user-section">
+            <div class="user-info">
+                <div class="user-avatar">
+                    <i class="bi bi-person-fill"></i>
+                </div>
+                <div class="user-details">
+                    <div class="user-name" id="username">Loading...</div>
+                    <div class="user-role" id="user-role">Employee</div>
+                </div>
+                <button class="logout-btn" id="logout" title="Sign out">
+                    <i class="bi bi-box-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main content -->
+    <div id="main">
+        <!-- Breadcrumb -->
+        <div class="breadcrumb-container">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a href="#" id="link-home-crumb">
+                            <i class="bi bi-house-door me-1"></i>Home
+                        </a>
+                    </li>
+                    <li class="breadcrumb-item active" id="current-breadcrumb">Dashboard</li>
+                </ol>
+            </nav>
+        </div>
+
+        <!-- Dynamic view container -->
+        <div id="content"></div>
+    </div>
+
+    <script>
+        // Application state
+        const app = {
+            user: null,
+            currentView: 'employee-dashboard',
+            sidebarCollapsed: false
+        };
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            const authenticated = await verifyAuthentication();
+            if (!authenticated) return;
+            await loadUser();
+            initializeMenu();
+            initializeMobileMenu();
+            configureLogout();
+            loadView('employee-dashboard', 'Dashboard');
+        });
+
+        async function verifyAuthentication() {
+            try {
+                const res = await fetch('/api/auth/verify', { method: 'GET', credentials: 'include' });
+                if (!res.ok) { window.location.href = '/login.html'; return false; }
+                return true;
+            } catch (error) {
+                window.location.href = '/login.html';
+                return false;
+            }
+        }
+
+        async function loadUser() {
+            try {
+                const res = await fetch('/api/auth/current-user', { credentials: 'include' });
+                if (!res.ok) throw new Error('Error loading user');
+                app.user = await res.json();
+                document.getElementById('username').textContent = app.user.name;
+                document.getElementById('user-role').textContent = app.user.role || 'Employee';
+            } catch (error) {
+                document.getElementById('username').textContent = 'User';
+            }
+        }
+
+        function initializeMenu() {
+            const menuItems = document.querySelectorAll(".menu-item");
+            const homeLink = document.getElementById('link-home-crumb');
+
+            const navigate = (view, title, item) => {
+                menuItems.forEach(i => i.classList.remove("active"));
+                if (item) item.classList.add("active");
+                loadView(view, title);
+                closeMobileMenu();
+            };
+
+            menuItems.forEach(item => {
+                item.addEventListener("click", e => {
+                    e.preventDefault();
+                    navigate(item.dataset.form, item.dataset.title || item.dataset.form, item);
+                });
+            });
+
+            homeLink.addEventListener('click', e => {
+                e.preventDefault();
+                const homeItem = document.querySelector('[data-form="employee-dashboard"]');
+                navigate('employee-dashboard', 'Dashboard', homeItem);
+            });
+        }
+
+        function initializeMobileMenu() {
+            const mobileToggle = document.getElementById('mobile-toggle');
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('overlay');
+            mobileToggle.addEventListener('click', () => {
+                sidebar.classList.add('sidebar-mobile-open');
+                overlay.classList.add('show');
+            });
+            overlay.addEventListener('click', closeMobileMenu);
+        }
+
+        function closeMobileMenu() {
+            document.getElementById('sidebar').classList.remove('sidebar-mobile-open');
+            document.getElementById('overlay').classList.remove('show');
+        }
+
+        function loadView(view, title) {
+            const container = document.getElementById("content");
+            const breadcrumb = document.getElementById("current-breadcrumb");
+            app.currentView = view;
+            breadcrumb.textContent = title;
+
+            container.innerHTML = `
+                <div class="loader" style="animation: fadeIn 0.5s ease;">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-3 text-muted">Loading ${title}...</p>
+                </div>`;
+
+            fetch(`/views/${view}.html`)
+                .then(res => {
+                    if (!res.ok) throw new Error(`View '${view}' not found`);
+                    return res.text();
+                })
+                .then(html => {
+                    container.style.opacity = '0';
+                    setTimeout(() => {
+                        container.innerHTML = html;
+                        container.style.opacity = '1';
+                        container.style.transition = 'opacity 0.3s ease';
+                        executeViewScripts(container);
+                    }, 200);
+                })
+                .catch(err => {
+                    container.innerHTML = `
+                        <div class="alert alert-danger d-flex align-items-center" style="animation: fadeIn 0.5s ease;">
+                            <i class="bi bi-exclamation-triangle me-2 fs-4"></i>
+                            <div><strong>Error loading view</strong><br>${err.message}</div>
+                        </div>`;
+                });
+        }
+
+        function executeViewScripts(container) {
+            const scripts = container.querySelectorAll('script');
+            scripts.forEach(oldScript => {
+                const newScript = document.createElement('script');
+                Array.from(oldScript.attributes).forEach(attr =>
+                    newScript.setAttribute(attr.name, attr.value)
+                );
+                newScript.textContent = oldScript.textContent;
+                oldScript.parentNode.replaceChild(newScript, oldScript);
+            });
+        }
+
+        function configureLogout() {
+            document.getElementById("logout").addEventListener("click", async e => {
+                e.preventDefault();
+                const logoutBtn = e.currentTarget;
+                logoutBtn.style.background = 'rgba(231, 76, 60, 0.2)';
+                if (!confirm("Are you sure you want to sign out?")) {
+                    logoutBtn.style.background = '';
+                    return;
+                }
+                try {
+                    await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+                    localStorage.clear();
+                    sessionStorage.clear();
+                    window.location.href = '/login.html';
+                } catch (error) {
+                    alert('Error signing out');
+                    logoutBtn.style.background = '';
+                }
+            });
+        }
+
+        // Helper for authenticated fetch calls (used across employee views)
+        window.fetchAuth = async function (url, options = {}) {
+            const response = await fetch(url, {
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json', ...options.headers },
+                ...options
+            });
+            if (response.status === 401) {
+                window.location.href = '/login.html';
+                throw new Error('Unauthenticated');
+            }
+            return response;
+        };
+
+        // Expose global functions
+        window.app = app;
+        window.loadView = loadView;
+    </script>
+</body>
+</html>

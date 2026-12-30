@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Statistics - FiExpress</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        /* ===== VISUAL STYLES (Glassmorphism Dark) ===== */
+        :root {
+            --glass-bg: rgba(16, 26, 43, 0.85);
+            --border-light: rgba(255, 255, 255, 0.1);
+            --text-muted: #bdc3c7;
+            --accent-color: #3498db;
+            --bg-body: #0f172a;
+        }
+
+        body {
+            color: white;
+            background-color: var(--bg-body);
+            overflow-y: scroll; /* Prevent layout jumps */
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-entry {
+            animation: fadeInUp 0.5s ease-out forwards;
+        }
+
+        .delay-1 {
+            animation-delay: 0.1s;
+        }
+
+        .delay-2 {
+            animation-delay: 0.2s;
+        }
+
+        .delay-3 {
+            animation-delay: 0.3s;
+        }
+
+        .delay-4 {
+            animation-delay: 0.4s;
+        }
+
+        .delay-5 {
+            animation-delay: 0.5s;
+        }
+
+        /* Loading Screen */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-body);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+            opacity: 1;
+            visibility: visible; /* Visible by default */
+        }
+
+            .loading-overlay.hidden {
+                opacity: 0;
+                visibility: hidden;
+                pointer-events: none;
+            }
+
+        .loading-logo {
+            font-size: 3rem;
+            color: var(--accent-color);
+            margin-bottom: 1rem;
+            animation: pulse 2s infinite;
+        }
+
+        .loading-progress {
+            width: 300px;
+            height: 4px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .loading-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-color), #2ecc71);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            50% {
+                transform: scale(1.1);
+                opacity: 0.7;
+            }
+        }
+
+        /* Panels and Cards */
+        .glass-panel, .card {
+            background: var(--glass-bg) !important;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--border-light) !important;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            border-radius: 12px;
+            color: white !important;
+        }
+
+        .card-header {
+            background: rgba(255, 255, 255, 0.05) !important;
+            border-color: var(--border-light) !important;
+            color: white !important;
+            font-weight: 600;
+        }
+
+        /* Stats Cards */
+        .stat-card {
+            background: var(--glass-bg) !important;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+
+            .stat-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+                border-color: rgba(255, 255, 255, 0.3) !important;
+            }
+
+        /* Statistics Borders */
+        .border-primary-glass {
+            border-left: 4px solid #3498db !important;
+        }
+
+        .border-success-glass {
+            border-left: 4px solid #2ecc71 !important;
+        }
+
+        .border-warning-glass {
+            border-left: 4px solid #f1c40f !important;
+        }
+
+        .border-info-glass {
+            border-left: 4px solid #1abc9c !important;
+        }
+
+        .metric-consistency {
+            border-left: 4px solid #6f42c1 !important;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Metric Cards */
+        .metric-card {
+            border-left: 4px solid transparent !important;
+            background: var(--glass-bg) !important;
+        }
+
+            .metric-card:hover {
+                transform: translateY(-3px);
+            }
+
+        /* Inputs and Selects */
+        .form-control, .input-group-text, .form-select {
+            background-color: rgba(255, 255, 255, 0.05) !important;
+            border: 1px solid var(--border-light) !important;
+            color: white !important;
+            backdrop-filter: blur(5px);
+        }
+
+            .form-control:focus, .form-select:focus {
+                background-color: rgba(255, 255, 255, 0.1) !important;
+                border-color: var(--accent-color) !important;
+                box-shadow: 0 0 0 0.25rem rgba(52, 152, 219, 0.25) !important;
+            }
+
+            .form-select option {
+                background-color: #1e293b !important;
+                color: white;
+                padding: 10px;
+            }
+
+        /* Chart Container */
+        .chart-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        /* Daily Detail Table */
+        .table-glass {
+            color: #ecf0f1;
+            margin-bottom: 0;
+            vertical-align: middle;
+            width: 100%;
+        }
+
+            .table-glass thead th {
+                /* Solid dark background so content does not show through on scroll */
+                background-color: #1e293b !important;
+                border-bottom: 1px solid var(--border-light);
+                color: var(--accent-color);
+                text-transform: uppercase;
+                font-size: 0.75rem;
+                letter-spacing: 1px;
+                padding: 1rem;
+                position: sticky; /* Pin to top */
+                top: 0;
+                z-index: 2;
+                box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            }
+
+            .table-glass tbody td {
+                border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+                padding: 1rem;
+                background: transparent !important;
+                color: #ecf0f1;
+            }
+
+            .table-glass tbody tr:hover td {
+                background: rgba(255, 255, 255, 0.05) !important;
+            }
+
+        /* Custom scrollbar for the table */
+        .custom-scroll {
+            scrollbar-width: thin;
+            scrollbar-color: var(--accent-color) rgba(255,255,255,0.05);
+        }
+
+            .custom-scroll::-webkit-scrollbar {
+                width: 6px;
+            }
+
+            .custom-scroll::-webkit-scrollbar-track {
+                background: rgba(255,255,255,0.05);
+            }
+
+            .custom-scroll::-webkit-scrollbar-thumb {
+                background: var(--accent-color);
+                border-radius: 10px;
+            }
+
+        /* Progress Bars */
+        .progress {
+            background-color: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            height: 6px;
+        }
+
+        /* Trend Text */
+        .trend-improving {
+            color: #2ecc71 !important;
+        }
+
+        .trend-declining {
+            color: #e74c3c !important;
+        }
+
+        .trend-stable {
+            color: #bdc3c7 !important;
+        }
+
+        .text-muted {
+            color: #94a3b8 !important;
+        }
+
+        /* Content visibility control */
+        .content-hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .content-visible {
+            opacity: 1;
+            visibility: visible;
+            transition: opacity 0.8s ease;
+        }
+
+        /* Buttons */
+        .btn-outline-primary:not(:hover):not(.active) {
+            color: var(--accent-color);
+            border-color: var(--accent-color);
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading-overlay" class="loading-overlay">
+        <div class="loading-logo"><i class="bi bi-graph-up-arrow"></i></div>
+        <div class="text-white mb-3" id="loading-text">Loading statistics...</div>
+        <div class="loading-progress">
+            <div id="loading-progress-bar" class="loading-progress-bar"></div>
+        </div>
+        <div id="loading-steps" class="small text-muted">Initializing system...</div>
+    </div>
+
+    <!-- Personal Statistics View -->
+    <div class="container-fluid py-2 content-hidden" id="personal-statistics-container">
+
+        <!-- Header -->
+        <div class="row mb-4 animate-entry">
+            <div class="col-12 d-flex justify-content-between align-items-end">
+                <div>
+                    <h2 class="mb-1 text-white">
+                        <i class="bi bi-graph-up-arrow me-2" style="color: var(--accent-color);"></i>My Statistics
+                    </h2>
+                    <p class="mb-0 text-muted">Analyze your performance and track your attendance.</p>
+                </div>
+                <button class="btn btn-sm btn-outline-light" id="btn-refresh" onclick="PersonalStatistics.reloadStatistics()">
+                    <i class="bi bi-arrow-clockwise me-1"></i> Refresh
+                </button>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="card mb-4 animate-entry delay-1">
+            <div class="card-body p-3">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-3">
+                        <label class="form-label small text-muted text-uppercase fw-bold">Start Date</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-calendar"></i></span>
+                            <input type="date" class="form-control" id="filter-start">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small text-muted text-uppercase fw-bold">End Date</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-calendar"></i></span>
+                            <input type="date" class="form-control" id="filter-end">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small text-muted text-uppercase fw-bold">Report Type</label>
+                        <select class="form-select" id="filter-type">
+                            <option value="detailed">Full Detail</option>
+                            <option value="charts-only">Charts Only</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button class="btn btn-primary w-100 fw-bold" id="btn-apply" onclick="PersonalStatistics.loadStatistics(true)">
+                            <i class="bi bi-filter me-1"></i> Apply
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- General Summary -->
+        <div class="row mb-4 animate-entry delay-2">
+            <div class="col-md-3 mb-3">
+                <div class="card stat-card border-primary-glass h-100">
+                    <div class="card-body p-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div>
+                                <div class="stat-label">Attendance</div>
+                                <div class="stat-value" id="stat-total-attendance">0%</div>
+                            </div>
+                            <i class="bi bi-person-check fs-1 text-primary opacity-50"></i>
+                        </div>
+                        <div class="progress mb-2">
+                            <div class="progress-bar bg-primary" id="attendance-bar" style="width: 0%"></div>
+                        </div>
+                        <small class="text-muted" id="stat-attendance-days">0/0 days</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card stat-card border-success-glass h-100">
+                    <div class="card-body p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="stat-label">Total Hours</div>
+                                <div class="stat-value text-success" id="stat-total-hours">0h</div>
+                            </div>
+                            <i class="bi bi-clock-history fs-1 text-success opacity-50"></i>
+                        </div>
+                        <small class="text-muted" id="stat-daily-average">0h/day</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card stat-card border-warning-glass h-100">
+                    <div class="card-body p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="stat-label">Total Delay</div>
+                                <div class="stat-value text-warning" id="stat-total-delay">0m</div>
+                            </div>
+                            <i class="bi bi-alarm fs-1 text-warning opacity-50"></i>
+                        </div>
+                        <small class="text-muted" id="stat-average-delay">0m/day</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card stat-card border-info-glass h-100">
+                    <div class="card-body p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="stat-label">Overtime Hours</div>
+                                <div class="stat-value text-info" id="stat-total-overtime">0m</div>
+                            </div>
+                            <i class="bi bi-plus-circle fs-1 text-info opacity-50"></i>
+                        </div>
+                        <small class="text-muted" id="stat-average-overtime">0m/day</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Advanced Metrics -->
+        <div class="row mb-4 animate-entry delay-3">
+            <div class="col-6 col-md-3 mb-3">
+                <div class="card metric-card metric-total h-100">
+                    <div class="card-body text-center p-3">
+                        <i class="bi bi-clock text-primary fs-3 mb-2 d-block"></i>
+                        <h5 class="mb-0 text-white" id="metric-average-shift">0h 0m</h5>
+                        <small class="text-muted" style="font-size: 0.7rem;">AVG. SHIFT</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3 mb-3">
+                <div class="card metric-card metric-efficiency h-100">
+                    <div class="card-body text-center p-3">
+                        <i class="bi bi-speedometer2 text-success fs-3 mb-2 d-block"></i>
+                        <h5 class="mb-0 text-white" id="metric-efficiency">0%</h5>
+                        <small class="text-muted" style="font-size: 0.7rem;">EFFICIENCY</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3 mb-3">
+                <div class="card metric-card metric-consistency h-100">
+                    <div class="card-body text-center p-3">
+                        <i class="bi bi-graph-up text-white fs-3 mb-2 d-block" style="opacity: 0.7;"></i>
+                        <h5 class="mb-0 text-white" id="metric-consistency">0%</h5>
+                        <small class="text-muted" style="font-size: 0.7rem;">CONSISTENCY</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3 mb-3">
+                <div class="card metric-card border-info-glass h-100">
+                    <div class="card-body text-center p-3">
+                        <i class="bi bi-activity text-info fs-3 mb-2 d-block"></i>
+                        <h5 id="metric-trend" class="mb-0 trend-stable">Stable</h5>
+                        <small class="text-muted" style="font-size: 0.7rem;">TREND</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts and Tables -->
+        <div class="row animate-entry delay-4">
+            <!-- Left Column - Charts -->
+            <div class="col-lg-8 mb-4">
+                <!-- Weekly Trends -->
+                <div class="card mb-4">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0 text-white"><i class="bi bi-bar-chart-line text-primary me-2"></i>Weekly Trends</h6>
+                        <div class="btn-group btn-group-sm">
+                            <button class="btn btn-outline-primary active" onclick="PersonalStatistics.changeChartMetric('hours', event)">Hours</button>
+                            <button class="btn btn-outline-primary" onclick="PersonalStatistics.changeChartMetric('delay', event)">Delay</button>
+                            <button class="btn btn-outline-primary" onclick="PersonalStatistics.changeChartMetric('overtime', event)">Overtime</button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="trends-chart" height="250"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-4">
+                        <!-- Daily Progress -->
+                        <div class="card h-100">
+                            <div class="card-header">
+                                <h6 class="mb-0 text-white"><i class="bi bi-calendar-week text-success me-2"></i>Daily Progress</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-container">
+                                    <canvas id="progress-chart" height="200"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-4">
+                        <!-- Distribution -->
+                        <div class="card h-100">
+                            <div class="card-header">
+                                <h6 class="mb-0 text-white"><i class="bi bi-pie-chart text-warning me-2"></i>Distribution</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-container">
+                                    <canvas id="distribution-chart" height="200"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column - Daily Detail -->
+            <div class="col-lg-4 mb-4">
+                <div class="card h-100">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0 text-white">
+                            <i class="bi bi-calendar-day text-info me-2"></i>Daily Detail
+                            <span class="badge bg-secondary bg-opacity-25 ms-1" id="days-count">0</span>
+                        </h6>
+                        <span class="text-muted small" id="statistics-timestamp"></span>
+                    </div>
+                    <div class="card-body p-0">
+                        <!-- Fixed-height container for proper scrolling -->
+                        <div class="table-responsive custom-scroll" style="height: 600px; overflow-y: auto;">
+                            <table class="table table-glass table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 35%;">Date</th>
+                                        <th style="width: 25%;">Hours</th>
+                                        <th style="width: 40%;">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="daily-detail-table">
+                                    <tr>
+                                        <td colspan="3" class="text-center text-muted py-5">
+                                            <div class="spinner-border spinner-border-sm me-2 text-primary"></div>
+                                            Loading...
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        // PERSONAL STATISTICS MODULE - Optimized and Resilient
+        window.PersonalStatistics = (function () {
+            'use strict';
+
+            const state = {
+                data: null,
+                charts: {},
+                currentChartMetric: 'hours',
+                intervals: [],
+                loadingSteps: ["Starting...", "Validating filters...", "Querying history...", "Calculating metrics...", "Generating charts...", "Rendering...", "Ready!"]
+            };
+
+            const STORAGE_KEY = 'fiExpress_personal_statistics_data';
+
+            // --- LOADING SCREEN MANAGEMENT ---
+            function updateLoadingProgress(step, msg = null) {
+                const bar = document.getElementById('loading-progress-bar');
+                const txt = document.getElementById('loading-steps');
+                const progress = Math.min(((step + 1) / state.loadingSteps.length) * 100, 100);
+
+                if (bar) bar.style.width = `${progress}%`;
+                if (txt) {
+                    txt.textContent = msg || state.loadingSteps[step] || "Processing...";
+                    if (msg && msg.toLowerCase().includes("error")) txt.style.color = "#ef4444";
+                }
+            }
+
+            function showLoadingScreen() {
+                const overlay = document.getElementById('loading-overlay');
+                const content = document.getElementById('personal-statistics-container');
+
+                if (overlay) {
+                    overlay.classList.remove('hidden');
+                    overlay.style.opacity = "1";
+                    overlay.style.visibility = "visible";
+                }
+                if (content) content.classList.add('content-hidden');
+                updateLoadingProgress(0);
+            }
+
+            function hideLoadingScreen() {
+                const overlay = document.getElementById('loading-overlay');
+                const content = document.getElementById('personal-statistics-container');
+
+                updateLoadingProgress(6, "Ready!");
+
+                setTimeout(() => {
+                    if (overlay) {
+                        overlay.style.opacity = "0";
+                        overlay.classList.add('hidden');
+                        setTimeout(() => { overlay.style.visibility = "hidden"; }, 500);
+                    }
+                    if (content) {
+                        content.classList.remove('content-hidden');
+                        content.classList.add('content-visible');
+                    }
+                }, 500);
+            }
+
+            function toggleButtons(loading) {
+                const btn = document.getElementById('btn-apply');
+                const refresh = document.getElementById('btn-refresh');
+                if (btn) btn.disabled = loading;
+                if (refresh) refresh.disabled = loading;
+            }
+
+            function showNotification(msg, type) {
+                const div = document.createElement('div');
+                div.className = `alert alert-${type} position-fixed top-0 start-50 translate-middle-x mt-3 z-3 shadow`;
+                div.style.minWidth = "300px";
+                div.innerHTML = `<i class="bi bi-info-circle me-2"></i>${msg}`;
+                document.body.appendChild(div);
+                setTimeout(() => div.remove(), 4000);
+            }
+
+            // --- SAFE API CALL ---
+            async function apiCall(url, options = {}) {
+                try {
+                    const res = await fetch(url, {
+                        credentials: 'include',
+                        headers: { 'Content-Type': 'application/json', ...options.headers },
+                        ...options
+                    });
+
+                    if (!res.ok) {
+                        console.error("API Status:", res.status);
+                        let errMsg = `Server error (${res.status})`;
+                        try {
+                            const errData = await res.json();
+                            if (errData && errData.message) errMsg = errData.message;
+                        } catch (_) { }
+                        throw new Error(errMsg);
+                    }
+                    return await res.json();
+                } catch (e) {
+                    throw e; // Propagate for handling in caller
+                }
+            }
+
+            // --- STORAGE ---
+            function saveDataToStorage(data, start, end) {
+                try {
+                    const cacheData = {
+                        data: data,
+                        timestamp: Date.now(),
+                        filters: { start, end }
+                    };
+                    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(cacheData));
+                } catch (e) { console.warn("Cache full"); }
+            }
+
+            function loadDataFromStorage(start, end) {
+                try {
+                    const raw = sessionStorage.getItem(STORAGE_KEY);
+                    if (!raw) return null;
+                    const cache = JSON.parse(raw);
+
+                    // Cache valid for 5 min if dates match
+                    if (Date.now() - cache.timestamp < 300000 &&
+                        cache.filters.start === start &&
+                        cache.filters.end === end) {
+                        return cache.data;
+                    }
+                    return null;
+                } catch (e) { return null; }
+            }
+
+            // --- CORE LOGIC ---
+            function initializeDates() {
+                const today = new Date();
+                const thirtyDaysAgo = new Date();
+                thirtyDaysAgo.setDate(today.getDate() - 30);
+
+                // Do not overwrite if values already exist
+                if (!document.getElementById('filter-start').value) {
+                    document.getElementById('filter-start').value = thirtyDaysAgo.toISOString().split('T')[0];
+                }
+                if (!document.getElementById('filter-end').value) {
+                    document.getElementById('filter-end').value = today.toISOString().split('T')[0];
+                }
+            }
+
+            async function loadStatistics(forceRefresh = false) {
+                const start = document.getElementById('filter-start').value;
+                const end = document.getElementById('filter-end').value;
+
+                if (!start || !end) {
+                    showNotification('Please select valid dates', 'warning');
+                    return;
+                }
+
+                try {
+                    toggleButtons(true);
+
+                    // 1. Check Cache (if not forced)
+                    if (!forceRefresh) {
+                        const cached = loadDataFromStorage(start, end);
+                        if (cached) {
+                            console.log("Loading from cache...");
+                            state.data = cached;
+                            updateFullView();
+                            hideLoadingScreen(); // Ensure hidden if coming from init
+                            toggleButtons(false);
+                            return;
+                        }
+                    }
+
+                    // 2. Load from API
+                    // If overlay is not already visible, show overlay on forced refresh
+                    if (document.getElementById('loading-overlay').classList.contains('hidden') && !forceRefresh) {
+                        // Silent or initial load
+                    } else {
+                        showLoadingScreen();
+                    }
+
+                    updateLoadingProgress(2, forceRefresh ? "Recalculating..." : "Querying...");
+
+                    // Flag for backend
+                    let url = `/api/statistics/my-detailed-statistics?start=${start}&end=${end}`;
+                    if (forceRefresh) url += `&forceProcessing=true`;
+
+                    const data = await apiCall(url);
+
+                    if (!data) throw new Error("Empty data received");
+
+                    state.data = data;
+                    saveDataToStorage(data, start, end);
+
+                    updateLoadingProgress(4, "Rendering...");
+
+                    // Render on safe animation frame
+                    requestAnimationFrame(() => {
+                        updateFullView();
+                        if (forceRefresh) showNotification('Data updated successfully', 'success');
+                    });
+
+                } catch (e) {
+                    console.error("Critical error:", e);
+                    showNotification(`Error: ${e.message}`, 'danger');
+                    updateLoadingProgress(6, "Error");
+                } finally {
+                    // 3. ALWAYS hide loading screen
+                    hideLoadingScreen();
+                    toggleButtons(false);
+                }
+            }
+
+            function updateFullView() {
+                if (!state.data) return;
+                try {
+                    updateGeneralSummary();
+                    updateAdvancedMetrics();
+                    updateDailyDetail();
+                    updateCharts();
+                    updateTimestamp();
+                } catch (e) {
+                    console.error("Error rendering:", e);
+                    showNotification("Error displaying some data", "warning");
+                }
+            }
+
+            // --- COMPONENT RENDERING ---
+            function setTxt(id, val) { const el = document.getElementById(id); if (el) el.textContent = val; }
+
+            function updateGeneralSummary() {
+                const s = state.data.summary || {};
+                setTxt('stat-total-attendance', (s.attendancePercentage || 0) + '%');
+                const bar = document.getElementById('attendance-bar');
+                if (bar) bar.style.width = (s.attendancePercentage || 0) + '%';
+
+                setTxt('stat-attendance-days', `${s.daysWorked || 0}/${s.totalDays || 0} days`);
+                setTxt('stat-total-hours', (s.totalHoursWorked || 0) + 'h');
+
+                const avg = s.totalDays > 0 ? (s.totalHoursWorked / s.totalDays).toFixed(1) : 0;
+                setTxt('stat-daily-average', avg + 'h/day');
+
+                setTxt('stat-total-delay', (s.totalMinutesLate || 0) + 'm');
+                setTxt('stat-total-overtime', (s.totalMinutesOvertime || 0) + 'm');
+            }
+
+            function updateAdvancedMetrics() {
+                const m = state.data.advancedMetrics;
+                if (!m) return;
+                setTxt('metric-average-shift', m.averageShift);
+                setTxt('metric-efficiency', m.efficiency + '%');
+                setTxt('metric-consistency', m.consistency + '%');
+
+                const t = document.getElementById('metric-trend');
+                if (t) {
+                    t.textContent = m.trend;
+                    t.className = `mb-0 fw-bold trend-${m.trend}`;
+                }
+            }
+
+            function updateDailyDetail() {
+                const tbody = document.getElementById('daily-detail-table');
+                if (!tbody) return;
+
+                const d = state.data.dailyDetails || [];
+
+                if (d.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="3" class="text-center text-muted py-4">No data in this range</td></tr>`;
+                    return;
+                }
+
+                // Rendering limit to avoid freezing the browser when there are many days
+                const displayData = d.slice(0, 100);
+
+                tbody.innerHTML = displayData.map(day => {
+                    let cls = 'bg-secondary', icon = 'bi-dash-circle';
+                    switch (day.dayStatus) {
+                        case 'NORMAL': cls = 'bg-success'; icon = 'bi-check-circle'; break;
+                        case 'MINOR_DELAY': cls = 'bg-warning text-dark'; icon = 'bi-clock-history'; break;
+                        case 'MAJOR_DELAY': cls = 'bg-danger'; icon = 'bi-exclamation-triangle'; break;
+                        case 'NORMAL_OVERTIME': cls = 'bg-info text-dark'; icon = 'bi-plus-circle'; break;
+                        case 'HIGH_OVERTIME': cls = 'bg-primary'; icon = 'bi-lightning-charge'; break;
+                        case 'ABSENT': cls = 'bg-dark border border-secondary'; icon = 'bi-x-circle'; break;
+                        case 'NON_WORKING': cls = 'bg-secondary'; icon = 'bi-dash-circle'; break;
+                    }
+
+                    // Safe date formatting
+                    let dateStr = day.date;
+                    try { dateStr = new Date(day.date + 'T00:00:00').toLocaleDateString('en-US'); } catch (e) { }
+
+                    return `
+                        <tr>
+                            <td class="align-middle"><strong>${dateStr}</strong></td>
+                            <td class="align-middle"><span class="fw-bold text-white">${day.hoursWorked}</span></td>
+                            <td class="align-middle"><span class="badge ${cls}"><i class="bi ${icon} me-1"></i>${day.dayStatus}</span></td>
+                        </tr>`;
+                }).join('');
+
+                if (d.length > 100) {
+                    tbody.innerHTML += `<tr><td colspan="3" class="text-center text-muted small">Showing last 100 days...</td></tr>`;
+                }
+            }
+
+            function updateCharts() {
+                const c = state.data.chartData;
+                if (!c) return;
+                // Use internal try-catch in case Chart.js fails
+                try {
+                    createTrendsChart(c.weeklyTrends || []);
+                    createProgressChart(c.dailyProgress || []);
+                    createDistributionChart(c.statusDistribution || []);
+                } catch (e) { console.warn("Error rendering charts", e); }
+            }
+
+            function createTrendsChart(data) {
+                const canvas = document.getElementById('trends-chart');
+                if (!canvas) return;
+
+                if (state.charts.trends) state.charts.trends.destroy();
+
+                state.charts.trends = new Chart(canvas.getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels: data.map(t => t.week),
+                        datasets: [{
+                            label: state.currentChartMetric.toUpperCase(),
+                            data: data.map(t => t[state.currentChartMetric]),
+                            borderColor: '#0d6efd',
+                            backgroundColor: 'rgba(13, 110, 253, 0.1)',
+                            fill: true,
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' } }, x: { grid: { display: false } } }
+                    }
+                });
+            }
+
+            function createProgressChart(data) {
+                const canvas = document.getElementById('progress-chart');
+                if (!canvas) return;
+                if (state.charts.progress) state.charts.progress.destroy();
+
+                state.charts.progress = new Chart(canvas.getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels: data.map(p => p.date.split('/')[0]), // Day only
+                        datasets: [{
+                            label: 'Hours',
+                            data: data.map(p => p.hours),
+                            backgroundColor: data.map(p => {
+                                if (p.status === 'NORMAL') return '#198754';
+                                if (p.status.includes('DELAY')) return '#ffc107';
+                                if (p.status === 'ABSENT') return '#dc3545';
+                                if (p.status.includes('OVERTIME')) return '#0dcaf0';
+                                return '#0dcaf0';
+                            }),
+                            borderRadius: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: { y: { display: false }, x: { grid: { display: false }, ticks: { color: '#bdc3c7' } } }
+                    }
+                });
+            }
+
+            function createDistributionChart(data) {
+                const canvas = document.getElementById('distribution-chart');
+                if (!canvas) return;
+                if (state.charts.distribution) state.charts.distribution.destroy();
+
+                state.charts.distribution = new Chart(canvas.getContext('2d'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: data.map(d => d.status),
+                        datasets: [{
+                            data: data.map(d => d.count),
+                            backgroundColor: ['#198754', '#ffc107', '#dc3545', '#0dcaf0', '#0d6efd', '#6c757d'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '70%',
+                        plugins: { legend: { position: 'bottom', labels: { color: '#bdc3c7', boxWidth: 10 } } }
+                    }
+                });
+            }
+
+            function updateTimestamp() {
+                const el = document.getElementById('statistics-timestamp');
+                if (el) el.textContent = 'Updated: ' + new Date().toLocaleTimeString('en-US');
+            }
+
+            function changeChartMetric(m, evt) {
+                state.currentChartMetric = m;
+                document.querySelectorAll('.btn-group .btn').forEach(b => b.classList.remove('active'));
+                const e = evt || window.event;
+                if (e && e.target) e.target.classList.add('active');
+
+                if (state.data && state.data.chartData) {
+                    createTrendsChart(state.data.chartData.weeklyTrends);
+                }
+            }
+
+            async function reloadStatistics() { await loadStatistics(true); }
+
+            function configureAutoRefresh() {
+                state.intervals.push(setInterval(() => { if (!document.hidden) loadStatistics(false); }, 300000));
+            }
+
+            // --- INIT ---
+            async function init() {
+                if (!document.getElementById('personal-statistics-container')) return;
+                showLoadingScreen();
+                initializeDates();
+                await loadStatistics(false);
+                configureAutoRefresh();
+            }
+
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+            else init();
+
+            return { init, loadStatistics, reloadStatistics, changeChartMetric };
+        })();
+    </script>
+
+</body>
+</html>
